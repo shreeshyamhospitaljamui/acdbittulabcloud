@@ -1,11 +1,14 @@
-
 "use strict";
 
-/* ACD BITTU LAB CLOUD — OFFLINE DATABASE */
+/* ============================================================================
+   ACD BITTU LAB & HOSPITAL CLOUD — HYBRID OFFLINE DATABASE (IndexedDB v3)
+   Stores both Pathology Lab & Hospital Accounting records offline and
+   automatically syncs them to Supabase when internet reconnects.
+   ============================================================================ */
 
 (function () {
   const DB_NAME = "acd_bittu_lab_offline_v1";
- const DB_VERSION = 2;
+  const DB_VERSION = 3;
   const STORES = [
     "meta",
     "patients",
@@ -14,9 +17,17 @@
     "results",
     "catalogue",
     "parameters",
-"report_settings",
-"signature_assets",
-"sync_queue"
+    "report_settings",
+    "signature_assets",
+    "opd_visits",
+    "surgeries",
+    "ipd_beds",
+    "cp_ledger",
+    "expenses",
+    "inventory",
+    "cash_handovers",
+    "audit_logs",
+    "sync_queue"
   ];
 
   let dbPromise = null;
@@ -34,21 +45,12 @@
 
       request.onupgradeneeded = event => {
         const database = event.target.result;
-
         STORES.forEach(storeName => {
           if (!database.objectStoreNames.contains(storeName)) {
-            const store = database.createObjectStore(storeName, {
-              keyPath: "key"
-            });
-
-            store.createIndex("lab_id", "lab_id", {
-              unique: false
-            });
-
+            const store = database.createObjectStore(storeName, { keyPath: "key" });
+            store.createIndex("lab_id", "lab_id", { unique: false });
             if (storeName === "sync_queue") {
-              store.createIndex("status", "status", {
-                unique: false
-              });
+              store.createIndex("status", "status", { unique: false });
             }
           }
         });
@@ -56,12 +58,10 @@
 
       request.onsuccess = () => {
         const database = request.result;
-
         database.onversionchange = () => {
           database.close();
           dbPromise = null;
         };
-
         resolve(database);
       };
 
@@ -69,26 +69,18 @@
         dbPromise = null;
         reject(request.error || new Error("Offline database could not open."));
       };
-
-      request.onblocked = () => {
-        console.warn("Offline database upgrade is blocked by another tab.");
-      };
     });
 
     return dbPromise;
   }
 
   function validLabId(labId) {
-    if (!labId || typeof labId !== "string") {
-      throw new Error("Valid Laboratory ID is required.");
-    }
+    if (!labId || typeof labId !== "string") throw new Error("Valid Tenant/Lab ID is required.");
     return labId;
   }
 
   function validStore(storeName) {
-    if (!STORES.includes(storeName)) {
-      throw new Error("Invalid offline data store: " + storeName);
-    }
+    if (!STORES.includes(storeName)) throw new Error("Invalid offline store: " + storeName);
     return storeName;
   }
 
@@ -99,13 +91,9 @@
   async function putRecord(storeName, labId, record) {
     validStore(storeName);
     validLabId(labId);
-
-    if (!record || !record.id) {
-      throw new Error("Record ID is required.");
-    }
+    if (!record || !record.id) throw new Error("Record ID is required.");
 
     const database = await openDB();
-
     const value = {
       ...record,
       key: makeKey(labId, record.id),
@@ -115,62 +103,49 @@
 
     return new Promise((resolve, reject) => {
       const tx = database.transaction(storeName, "readwrite");
-      const request = tx.objectStore(storeName).put(value);
-
-      request.onsuccess = () => resolve(value);
-      request.onerror = () => reject(request.error);
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error || new Error("Save aborted."));
+      const req = tx.objectStore(storeName).put(value);
+      req.onsuccess = () => resolve(value);
+      req.onerror = () => reject(req.error);
     });
   }
 
   async function getRecords(storeName, labId) {
     validStore(storeName);
     validLabId(labId);
-
     const database = await openDB();
 
     return new Promise((resolve, reject) => {
       const tx = database.transaction(storeName, "readonly");
       const index = tx.objectStore(storeName).index("lab_id");
-      const request = index.getAll(labId);
-
-      request.onsuccess = () => resolve(request.result || []);
-      request.onerror = () => reject(request.error);
+      const req = index.getAll(labId);
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
     });
   }
 
   async function getRecord(storeName, labId, id) {
     validStore(storeName);
     validLabId(labId);
-
     const database = await openDB();
 
     return new Promise((resolve, reject) => {
       const tx = database.transaction(storeName, "readonly");
-      const request = tx.objectStore(storeName).get(
-        makeKey(labId, id)
-      );
-
-      request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => reject(request.error);
+      const req = tx.objectStore(storeName).get(makeKey(labId, id));
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
     });
   }
 
   async function deleteRecord(storeName, labId, id) {
     validStore(storeName);
     validLabId(labId);
-
     const database = await openDB();
 
     return new Promise((resolve, reject) => {
       const tx = database.transaction(storeName, "readwrite");
-      const request = tx.objectStore(storeName).delete(
-        makeKey(labId, id)
-      );
-
-      request.onsuccess = () => resolve(true);
-      request.onerror = () => reject(request.error);
+      const req = tx.objectStore(storeName).delete(makeKey(labId, id));
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
     });
   }
 
@@ -181,23 +156,25 @@
       "lab_patients",
       "lab_orders",
       "lab_order_items",
-      "lab_test_results"
+      "lab_test_results",
+      "hospital_opd_visits",
+      "hospital_surgeries",
+      "hospital_ipd_beds",
+      "hospital_cp_ledger",
+      "hospital_expenses",
+      "hospital_inventory",
+      "hospital_cash_handovers",
+      "hospital_audit_logs"
     ];
 
     if (!allowedTables.includes(tableName)) {
-      throw new Error("Table is not allowed in the offline sync queue.");
+      throw new Error("Table is not allowed in offline sync queue: " + tableName);
     }
-
-    if (!["insert", "update", "delete"].includes(operation)) {
+    if (!["insert", "update", "delete", "upsert"].includes(operation)) {
       throw new Error("Invalid sync operation.");
     }
 
-    if (!payload || typeof payload !== "object") {
-      throw new Error("Sync payload is required.");
-    }
-
-    const jobId = crypto.randomUUID();
-
+    const jobId = crypto.randomUUID ? crypto.randomUUID() : ("job-" + Date.now() + "-" + Math.random().toString(36).slice(2));
     const job = {
       id: jobId,
       key: makeKey(labId, jobId),
@@ -212,42 +189,25 @@
     };
 
     const database = await openDB();
-
     return new Promise((resolve, reject) => {
       const tx = database.transaction("sync_queue", "readwrite");
-      const request = tx.objectStore("sync_queue").add(job);
-
-      request.onsuccess = () => resolve(job);
-      request.onerror = () => reject(request.error);
+      const req = tx.objectStore("sync_queue").add(job);
+      req.onsuccess = () => resolve(job);
+      req.onerror = () => reject(req.error);
     });
   }
 
   async function getPendingSyncJobs(labId) {
     const jobs = await getRecords("sync_queue", labId);
-
     return jobs
-      .filter(job => job.status === "pending")
-      .sort((a, b) =>
-        a.created_at.localeCompare(b.created_at)
-      );
+      .filter(j => j.status === "pending")
+      .sort((a, b) => a.created_at.localeCompare(b.created_at));
   }
 
   async function updateSyncJob(labId, jobId, changes) {
-    const existing = await getRecord(
-      "sync_queue",
-      labId,
-      jobId
-    );
-
-    if (!existing) {
-      throw new Error("Sync job not found.");
-    }
-
-    return putRecord("sync_queue", labId, {
-      ...existing,
-      ...changes,
-      id: jobId
-    });
+    const existing = await getRecord("sync_queue", labId, jobId);
+    if (!existing) throw new Error("Sync job not found.");
+    return putRecord("sync_queue", labId, { ...existing, ...changes, id: jobId });
   }
 
   window.ACDOfflineDB = Object.freeze({

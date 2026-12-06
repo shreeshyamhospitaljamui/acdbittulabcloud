@@ -1,719 +1,695 @@
-/* =========================================================
-   ACD BITTU LAB CLOUD — CUSTOMIZABLE A4 PRINT, DIRECT PDF,
-   NABL VERIFICATION STAMP, QR VERIFICATION & DIRECT CLOUD WHATSAPP
-   ========================================================= */
+"use strict";
+
+/* ============================================================================
+   ACD BITTU LAB & HOSPITAL CLOUD — UNIFIED A4 PRINT & WHATSAPP ENGINE
+   Supports:
+   1. Combined Pathology Lab A4 Report (Multi-page, Widal 4x6 Matrix, QR, Barcode)
+   2. Hospital OPD Prescription & Receipt Slip
+   3. Hospital Surgery / Delivery Final Bill & Discharge Summary
+   4. CP / Doctor Commission Payout Voucher
+   5. Shift Cash Handover Closing Slip
+   6. Direct Cloud WhatsApp API + WhatsApp Web/App Fallback
+   ============================================================================ */
+
 (function () {
-  "use strict";
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 
-  const DEFAULT_DESIGN = {
-    labName: "",
-    tagline: "Computerized Pathology & Diagnostic Laboratory",
-    address: "",
-    phone: "",
-    email: "",
-    regNo: "",
-    accentColor: "#0b4fa8",
-    fontFamily: "Arial, Helvetica, sans-serif",
-    fontSize: "11px",
-    headerFontSize: "20px",
-    subHeaderFontSize: "10.5px",
-    patientFontSize: "11px",
-    testHeadingFontSize: "11.5px",
-    rowSpacing: "4.5px",
-    marginTopMm: 10,
-    marginBottomMm: 9,
-    marginSideMm: 12,
-    headerHeightMm: 0,
-    patientGapMm: 2,
-    reportGapMm: 2,
-    patientBoxStyle: "boxed",
-    showHeader: true,
-    showLabName: true,
-    showReportBanner: true,
-    headerLogo: "",
-    headerBanner: "",
-    leftSigName: "Lab Technician",
-    leftSigQual: "DMLT / BMLT",
-    leftSigImg: "",
-    rightSigName: "Consultant Pathologist",
-    rightSigQual: "MBBS, MD (Pathology)",
-    rightSigImg: "",
-    showQr: true,
-    showUnit: true,
-    showRef: true,
-    showStatus: true,
-    showAddress: true,
-    showSampleType: true,
-    footerNote: "Note: Clinical correlation is essential. Test results pertain only to the sample tested.",
-    waDeliveryMode: "cloud_api",
-    waCloudUrl: "",
-    waCloudToken: ""
-  };
-
-  function esc(val) {
-    return String(val ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
+  function getDesignKey(labId) {
+    return "acd_report_design_" + (labId || "default");
   }
 
-  function getDesignStorageKey(currentLabId) {
-    return "acd_print_design_" + (currentLabId || "default");
+  function defaultDesign(lab = {}) {
+    return {
+      labName: lab?.name || "ACD BITTU HOSPITAL & LAB",
+      tagline: "Multi-Speciality Hospital & Computerized Diagnostic Center",
+      regNo: lab?.hospital_reg_no || "",
+      phone: lab?.phone || "",
+      email: "",
+      address: lab?.address || "",
+      accentColor: "#0b4fa8",
+      headerLogo: "",
+      headerBanner: "",
+      waDeliveryMode: "cloud_api",
+      waCloudUrl: "",
+      waCloudToken: "",
+      showHeader: true,
+      showLabName: true,
+      showReportBanner: true,
+      marginTopMm: 10,
+      headerHeightMm: 0,
+      marginBottomMm: 9,
+      marginSideMm: 12,
+      patientGapMm: 2,
+      reportGapMm: 2,
+      patientBoxStyle: "boxed",
+      fontFamily: "Arial, Helvetica, sans-serif",
+      fontSize: "11px",
+      headerFontSize: "20px",
+      subHeaderFontSize: "10.5px",
+      patientFontSize: "11px",
+      testHeadingFontSize: "11.5px",
+      rowSpacing: "4.5px",
+      leftSigName: "Lab Technician / Staff",
+      leftSigQual: "DMLT / Authorized Signatory",
+      leftSigImg: "",
+      rightSigName: "Dr. In-Charge / Pathologist",
+      rightSigQual: "MBBS / MD / Consultant",
+      rightSigImg: "",
+      showQr: true,
+      showUnit: true,
+      showRef: true,
+      showStatus: true,
+      showAddress: true,
+      showSampleType: true,
+      footerNote: "Digitally generated via ACD BITTU LAB & HOSPITAL CLOUD. Valid for clinical correlation."
+    };
   }
 
-  function loadReportDesign(currentLabId, labObj) {
-    let saved = {};
+  function loadReportDesign(labId, lab = null) {
+    const base = defaultDesign(lab || {});
     try {
-      const raw = localStorage.getItem(getDesignStorageKey(currentLabId));
-      if (raw) saved = JSON.parse(raw);
-    } catch (e) {}
-
-    const merged = Object.assign({}, DEFAULT_DESIGN, saved);
-    if (!merged.labName && labObj?.name) merged.labName = labObj.name;
-    if (!merged.address && labObj?.address) merged.address = labObj.address;
-    if (!merged.phone && labObj?.phone) merged.phone = labObj.phone;
-    return merged;
-  }
-
-  async function saveReportDesign(currentLabId, designData, supabaseClient) {
-    localStorage.setItem(getDesignStorageKey(currentLabId), JSON.stringify(designData));
-    const client = supabaseClient || window.db;
-    if (client && currentLabId) {
-      try {
-        await client.rpc("acd_save_lab_report_settings", { p_lab_id: currentLabId, p_settings: designData });
-      } catch (err) {}
-    }
-    return designData;
-  }
-
-  async function syncReportDesignFromCloud(currentLabId, labObj, supabaseClient) {
-    const client = supabaseClient || window.db;
-    const localDesign = loadReportDesign(currentLabId, labObj);
-    if (!client || !currentLabId) return localDesign;
-    try {
-      const { data, error } = await client.rpc("acd_get_lab_report_settings", { p_lab_id: currentLabId });
-      if (!error && data && typeof data === "object") {
-        const cloudSettings = data.settings && typeof data.settings === "object" ? data.settings : data;
-        if (Object.keys(cloudSettings).length) {
-          const merged = Object.assign({}, localDesign, cloudSettings);
-          if (!merged.labName && labObj?.name) merged.labName = labObj.name;
-          localStorage.setItem(getDesignStorageKey(currentLabId), JSON.stringify(merged));
-          return merged;
-        }
+      const saved = JSON.parse(localStorage.getItem(getDesignKey(labId)) || "null");
+      if (saved && typeof saved === "object") {
+        return Object.assign({}, base, saved, {
+          labName: saved.labName || base.labName,
+          phone: saved.phone || base.phone,
+          address: saved.address || base.address
+        });
       }
     } catch (e) {}
-    return localDesign;
+    return base;
   }
 
-  function evaluateFlag(resultVal, refRange) {
-    const num = Number(String(resultVal ?? "").replace(/,/g, "").trim());
-    if (!String(resultVal ?? "").trim() || !Number.isFinite(num)) return "";
-    const nums = String(refRange ?? "").match(/\d[\d,]*(?:\.\d+)?/g);
-    if (!nums || nums.length < 2) return "";
-    const low = Number(nums[0].replace(/,/g, ""));
-    const high = Number(nums[1].replace(/,/g, ""));
-    if (!Number.isFinite(low) || !Number.isFinite(high)) return "";
-    if (num < low) return "Low";
-    if (num > high) return "High";
-    return "Normal";
-  }
-
-  function patientId(report) {
-    const p = report.patient || {};
-    return p.patient_code || p.patient_uid || p.id || "NOT ASSIGNED";
-  }
-
-  async function resolveQrVerificationUrl(report, currentLabId) {
-    const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, "verify.html");
-    const orderId = String(report.id || "").trim();
-    const client = window.db;
-
-    if (client && currentLabId && orderId && !orderId.startsWith("DRAFT") && !orderId.startsWith("SAMPLE")) {
+  async function saveReportDesign(labId, designObj, db = null) {
+    if (!labId) return;
+    localStorage.setItem(getDesignKey(labId), JSON.stringify(designObj));
+    if (db && navigator.onLine) {
       try {
-        const { data, error } = await client.rpc("acd_issue_report_qr_token", { p_lab_id: currentLabId, p_order_id: orderId });
-        if (!error && data) {
-          const token = data.token || data.qr_token || (typeof data === "string" ? data : "");
-          if (token) return `${base}?token=${encodeURIComponent(token)}`;
-        }
+        await db.from("cloud_labs").update({
+          name: designObj.labName || undefined,
+          phone: designObj.phone || undefined,
+          address: designObj.address || undefined,
+          report_design: designObj
+        }).eq("id", labId);
       } catch (e) {}
     }
-
-    const params = new URLSearchParams();
-    if (orderId) params.set("order", orderId);
-    if (currentLabId) params.set("lab", currentLabId);
-    params.set("pid", patientId(report));
-    return `${base}?${params.toString()}`;
   }
 
-  function renderBarcodeInto(container, value) {
-    if (!container) return;
-    container.innerHTML = "";
-    const text = String(value || "").trim();
-    if (!text || text === "NOT ASSIGNED") return;
-    if (typeof window.JsBarcode === "function") {
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      container.appendChild(svg);
-      try {
-        window.JsBarcode(svg, text, { format: "CODE128", displayValue: true, fontSize: 9, height: 26, margin: 0 });
-      } catch (e) {
-        container.textContent = text;
-      }
-    } else {
-      container.textContent = text;
-    }
-  }
-
-  function renderQrInto(container, text) {
-    if (!container) return;
-    container.innerHTML = "";
+  async function syncReportDesignFromCloud(labId, lab = null, db = null) {
+    if (!labId || !db || !navigator.onLine) return loadReportDesign(labId, lab);
     try {
-      if (typeof window.QRCode === "function") {
-        new window.QRCode(container, { text, width: 60, height: 60, colorDark: "#000000", colorLight: "#ffffff", correctLevel: window.QRCode.CorrectLevel.M });
-        return;
+      const { data } = await db
+        .from("cloud_labs")
+        .select("name,address,phone,report_design")
+        .eq("id", labId)
+        .maybeSingle();
+      if (data?.report_design && typeof data.report_design === "object" && Object.keys(data.report_design).length) {
+        const merged = Object.assign({}, defaultDesign(data), data.report_design);
+        localStorage.setItem(getDesignKey(labId), JSON.stringify(merged));
+        return merged;
       }
     } catch (e) {}
-    container.innerHTML = '<div style="font-size:8px;text-align:center;color:#334155">SCAN<br>REPORT</div>';
+    return loadReportDesign(labId, lab);
   }
 
-  function buildFullHeaderHTML(design) {
-    if (design.showHeader === false) {
-      const reservedH = Number(design.headerHeightMm || 0);
-      return reservedH > 0 ? `<div class="acd-lab-header-spacer"></div>` : "";
+  function applyDesignCssVars(pageEl, d) {
+    pageEl.style.setProperty("--report-margin-top", (d.marginTopMm ?? 10) + "mm");
+    pageEl.style.setProperty("--report-header-min-h", (d.headerHeightMm ?? 0) + "mm");
+    pageEl.style.setProperty("--report-margin-bottom", (d.marginBottomMm ?? 9) + "mm");
+    pageEl.style.setProperty("--report-margin-side", (d.marginSideMm ?? 12) + "mm");
+    pageEl.style.setProperty("--patient-gap-top", (d.patientGapMm ?? 2) + "mm");
+    pageEl.style.setProperty("--report-gap-top", (d.reportGapMm ?? 2) + "mm");
+    pageEl.style.setProperty("--report-accent", d.accentColor || "#0b4fa8");
+    pageEl.style.setProperty("--report-font-family", d.fontFamily || "Arial, Helvetica, sans-serif");
+    pageEl.style.setProperty("--report-font-size", d.fontSize || "11px");
+    pageEl.style.setProperty("--report-header-size", d.headerFontSize || "20px");
+    pageEl.style.setProperty("--report-sub-header-size", d.subHeaderFontSize || "10.5px");
+    pageEl.style.setProperty("--report-patient-size", d.patientFontSize || "11px");
+    pageEl.style.setProperty("--report-heading-size", d.testHeadingFontSize || "11.5px");
+    pageEl.style.setProperty("--report-row-pad", d.rowSpacing || "4.5px");
+  }
+
+  function buildHeaderHtml(d) {
+    if (d.showHeader === false) {
+      return `<div class="acd-lab-header-spacer"></div>`;
     }
-
-    const banner = design.headerBanner ? `<img src="${design.headerBanner}" class="acd-lab-header-banner" alt="Lab Banner">` : "";
-    const logo = !design.headerBanner && design.headerLogo ? `<img src="${design.headerLogo}" class="acd-lab-logo" alt="Lab Logo">` : "";
-    const regHtml = design.regNo ? ` • Reg. No: ${esc(design.regNo)}` : "";
-    const contactParts = [
-      design.address ? esc(design.address) : "",
-      design.phone ? "Mob: " + esc(design.phone) : "",
-      design.email ? "Email: " + esc(design.email) : ""
-    ].filter(Boolean).join(" | ");
-
-    const labNameHtml = design.showLabName !== false ? `<h1 class="acd-lab-name">${esc(design.labName || "PATHOLOGY LABORATORY")}</h1>` : "";
-
+    if (d.headerBanner) {
+      return `<img src="${esc(d.headerBanner)}" class="acd-lab-header-banner" alt="Header">`;
+    }
     return `
-      ${banner}
       <div class="acd-lab-header">
-        ${logo}
+        ${d.headerLogo ? `<img src="${esc(d.headerLogo)}" class="acd-lab-logo" alt="Logo">` : ""}
         <div class="acd-lab-info">
-          ${labNameHtml}
-          ${design.tagline ? `<div class="acd-lab-tagline">${esc(design.tagline)}${regHtml}</div>` : ""}
-          ${contactParts ? `<div class="acd-lab-contact">${contactParts}</div>` : ""}
+          ${d.showLabName !== false ? `<h1 class="acd-lab-name">${esc(d.labName)}</h1>` : ""}
+          ${d.tagline ? `<div class="acd-lab-tagline">${esc(d.tagline)}</div>` : ""}
+          <div class="acd-lab-contact">
+            ${esc([
+              d.address,
+              d.phone ? "Helpline: " + d.phone : "",
+              d.email ? "Email: " + d.email : "",
+              d.regNo ? "Reg. No: " + d.regNo : ""
+            ].filter(Boolean).join(" | "))}
+          </div>
         </div>
       </div>
     `;
   }
 
-  function buildPatientBoxHTML(report, design, pageIndex) {
-    const p = report.patient || {};
-    const fullName = [p.title, p.patient_name].filter(Boolean).join(" ").trim() || "-";
-    const ageGender = [
-      p.age !== null && p.age !== undefined && p.age !== "" ? `${p.age} ${p.age_unit || "Y"}` : "",
-      p.gender || ""
-    ].filter(Boolean).join(" / ") || "-";
-
-    const boxStyleClass = design.patientBoxStyle === "lines" ? "style-lines" : design.patientBoxStyle === "clean" ? "style-clean" : "";
-    const isUnverified = report.is_verified === false;
-    const bannerLabel = isUnverified ? "PRELIMINARY LABORATORY REPORT (PENDING PATHOLOGIST VERIFICATION)" : "LABORATORY INVESTIGATION REPORT";
-    const bannerStyle = isUnverified ? 'style="background:#b45309"' : "";
-
-    const bannerTitle = design.showReportBanner !== false
-      ? `<div class="acd-report-banner-title" ${bannerStyle}>${bannerLabel}</div>`
-      : "";
-
-    return `
-      <div class="acd-patient-box ${boxStyleClass}">
-        <div class="acd-patient-col">
-          <div class="acd-patient-row"><b>Patient Name:</b><span><strong>${esc(fullName)}</strong></span></div>
-          <div class="acd-patient-row"><b>Age / Gender:</b><span>${esc(ageGender)}</span></div>
-          ${p.mobile ? `<div class="acd-patient-row"><b>Mobile No.:</b><span>${esc(p.mobile)}</span></div>` : ""}
-          ${design.showAddress && p.address ? `<div class="acd-patient-row"><b>Address:</b><span>${esc(p.address)}</span></div>` : ""}
-        </div>
-        <div class="acd-patient-col">
-          <div class="acd-patient-row"><b>Patient ID:</b><span>${esc(patientId(report))}</span></div>
-          <div class="acd-patient-row"><b>Report Date:</b><span>${esc(report.order_date || "-")}</span></div>
-          <div class="acd-barcode-box" data-acd-barcode="${pageIndex}"></div>
-          <div class="acd-patient-row"><b>Ref. Doctor:</b><span>${esc(report.ref_doctor || "Self")}</span></div>
-          ${design.showSampleType && p.sample_type ? `<div class="acd-patient-row"><b>Sample Type:</b><span>${esc(p.sample_type)}</span></div>` : ""}
-        </div>
-        ${design.showQr ? `<div class="acd-qr-box" data-acd-qr="${pageIndex}"></div>` : ""}
-      </div>
-      ${bannerTitle}
-    `;
-  }
-
-  function buildFooterHTML(design, pageNum, totalPages, isVerified = true) {
-    const isLast = pageNum === totalPages;
+  function buildFooterHtml(d, pageNum = 1, totalPages = 1, rightTitleOverride = null) {
     return `
       <div class="acd-a4-footer">
         <div class="acd-sig-grid">
           <div class="acd-sig-block">
-            ${design.leftSigImg ? `<img src="${design.leftSigImg}" class="acd-sig-img" alt="Technician Signature">` : `<div style="height:32px"></div>`}
-            <div class="acd-sig-line">${esc(design.leftSigName || "Lab Technician")}</div>
-            <div class="acd-sig-sub">${esc(design.leftSigQual || "")}</div>
+            ${d.leftSigImg ? `<img src="${esc(d.leftSigImg)}" class="acd-sig-img" alt="Sign">` : `<div style="height:24px"></div>`}
+            <div class="acd-sig-line">${esc(d.leftSigName || "Authorized Staff")}</div>
+            <div class="acd-sig-sub">${esc(d.leftSigQual || "")}</div>
           </div>
           <div class="acd-footer-center">
-            <div><strong>${isLast ? "*** END OF REPORT ***" : "Continued on Next Page →"}</strong></div>
-            <div style="margin-top:2px">Page ${pageNum} of ${totalPages}${isVerified ? " • Digitally Verified" : " • Preliminary"}</div>
+            <div>*** End of Page ${pageNum} of ${totalPages} ***</div>
+            <div style="font-size:8.5px;color:#64748b">Scan QR to Verify Authenticity</div>
           </div>
           <div class="acd-sig-block">
-            ${isVerified && design.rightSigImg ? `<img src="${design.rightSigImg}" class="acd-sig-img" alt="Pathologist Signature">` : `<div style="height:32px"></div>`}
-            <div class="acd-sig-line">${esc(design.rightSigName || "Consultant Pathologist")}</div>
-            <div class="acd-sig-sub">${esc(design.rightSigQual || "")}</div>
+            ${d.rightSigImg ? `<img src="${esc(d.rightSigImg)}" class="acd-sig-img" alt="Sign">` : `<div style="height:24px"></div>`}
+            <div class="acd-sig-line">${esc(rightTitleOverride || d.rightSigName || "Consultant / Pathologist")}</div>
+            <div class="acd-sig-sub">${esc(d.rightSigQual || "")}</div>
           </div>
         </div>
         <div class="acd-footer-note">
-          <span>${esc(design.footerNote || "")}</span>
-          <span>Powered by ACD BITTU LAB CLOUD</span>
+          <span>${esc(d.footerNote || "")}</span>
+          <span>Printed: ${esc(new Date().toLocaleString("en-IN"))}</span>
         </div>
       </div>
     `;
   }
 
-  function buildTableHeadHTML(design) {
+  function ensureOverlay() {
+    let overlay = document.getElementById("acdPrintOverlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "acdPrintOverlay";
+      overlay.className = "hidden";
+      overlay.innerHTML = `
+        <div class="acd-print-toolbar">
+          <div class="acd-print-toolbar-title" id="acdPrintTitle">🖨️ A4 Print Preview</div>
+          <div class="acd-print-toolbar-actions">
+            <button type="button" class="acd-btn-print primary" id="acdOverlayPrintBtn">🖨️ Print A4</button>
+            <button type="button" class="acd-btn-print pdf" id="acdOverlayPdfBtn">📄 Download PDF</button>
+            <button type="button" class="acd-btn-print whatsapp" id="acdOverlayWaBtn">📲 Send WhatsApp</button>
+            <button type="button" class="acd-btn-print close" id="acdOverlayCloseBtn">✕ Close</button>
+          </div>
+        </div>
+        <div class="acd-print-viewport" id="acdPrintViewport"></div>
+      `;
+      document.body.appendChild(overlay);
+      document.getElementById("acdOverlayCloseBtn").onclick = () => overlay.classList.add("hidden");
+      document.getElementById("acdOverlayPrintBtn").onclick = () => window.print();
+    }
+    return overlay;
+  }
+
+  async function downloadOverlayAsPdf(filename = "Document.pdf") {
+    const vp = document.getElementById("acdPrintViewport");
+    if (!vp) return;
+    if (!window.html2pdf) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Could not load PDF generator."));
+        document.head.appendChild(s);
+      });
+    }
+    const pages = [...vp.querySelectorAll(".acd-a4-page")];
+    if (!pages.length) return;
+    await window.html2pdf()
+      .set({
+        margin: 0,
+        filename,
+        image: { type: "jpeg", quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      })
+      .from(pages.length === 1 ? pages[0] : vp)
+      .save();
+  }
+
+  function renderCodesOnPages(viewport, qrText, barcodeText) {
+    viewport.querySelectorAll(".acd-qr-box").forEach(box => {
+      box.innerHTML = "";
+      if (window.QRCode) {
+        try {
+          new window.QRCode(box, {
+            text: qrText,
+            width: 58,
+            height: 58,
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+        } catch (e) {
+          box.innerHTML = `<span style="font-size:8px;text-align:center">VERIFIED</span>`;
+        }
+      }
+    });
+
+    viewport.querySelectorAll(".acd-barcode-box").forEach(box => {
+      if (window.JsBarcode) {
+        try {
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          box.innerHTML = "";
+          box.appendChild(svg);
+          window.JsBarcode(svg, barcodeText, {
+            format: "CODE128",
+            width: 1.2,
+            height: 24,
+            displayValue: false,
+            margin: 0
+          });
+        } catch (e) {
+          box.innerHTML = `<div class="acd-barcode-fallback">${esc(barcodeText)}</div>`;
+        }
+      } else {
+        box.innerHTML = `<div class="acd-barcode-fallback">${esc(barcodeText)}</div>`;
+      }
+    });
+  }
+
+  function buildPatientMetaBlock(d, meta) {
+    const boxCls = d.patientBoxStyle === "lines" ? "style-lines" : d.patientBoxStyle === "clean" ? "style-clean" : "";
     return `
-      <thead>
-        <tr>
-          <th style="width:36%">Investigation / Parameter</th>
-          <th style="width:18%">Result</th>
-          ${design.showUnit ? `<th style="width:14%">Unit</th>` : ""}
-          ${design.showRef ? `<th style="width:20%">Reference Range</th>` : ""}
-          ${design.showStatus ? `<th style="width:12%">Flag</th>` : ""}
-        </tr>
-      </thead>
+      <div class="acd-patient-box ${boxCls}">
+        <div class="acd-patient-col">
+          <div class="acd-patient-row"><b>Patient Name:</b><span><strong>${esc(meta.patientName)}</strong></span></div>
+          <div class="acd-patient-row"><b>Age / Gender:</b><span>${esc(meta.ageGender)}</span></div>
+          ${meta.mobile ? `<div class="acd-patient-row"><b>Mobile:</b><span>${esc(meta.mobile)}</span></div>` : ""}
+          ${d.showAddress !== false && meta.address ? `<div class="acd-patient-row"><b>Address:</b><span>${esc(meta.address)}</span></div>` : ""}
+        </div>
+        <div class="acd-patient-col">
+          <div class="acd-patient-row"><b>UHID / Reg ID:</b><span><strong>${esc(meta.uhid)}</strong></span></div>
+          <div class="acd-patient-row"><b>Date:</b><span>${esc(meta.date)}</span></div>
+          <div class="acd-patient-row"><b>Doctor / Dept:</b><span>${esc(meta.doctor)}</span></div>
+          ${d.showSampleType !== false && meta.extraLabel ? `<div class="acd-patient-row"><b>${esc(meta.extraKey || "Sample / Mode")}:</b><span>${esc(meta.extraLabel)}</span></div>` : ""}
+          <div class="acd-barcode-box"></div>
+        </div>
+        ${d.showQr !== false ? `<div class="acd-qr-box"></div>` : ""}
+      </div>
     `;
   }
 
-  function fullTestName(name) {
-    const raw = String(name || "").trim();
-    const key = raw.toUpperCase().replace(/\s+/g, " ").trim();
-    const names = {
-      CBC: "COMPLETE BLOOD COUNT (CBC)",
-      KFT: "KIDNEY FUNCTION TEST (KFT)",
-      LFT: "LIVER FUNCTION TEST (LFT)",
-      RFT: "RENAL FUNCTION TEST (RFT)",
-      TFT: "THYROID FUNCTION TEST (TFT)",
-      ESR: "ERYTHROCYTE SEDIMENTATION RATE (ESR)",
-      CRP: "C-REACTIVE PROTEIN (CRP)",
-      HBA1C: "GLYCATED HAEMOGLOBIN (HbA1c)",
-      FBS: "FASTING BLOOD SUGAR (FBS)",
-      PPBS: "POST PRANDIAL BLOOD SUGAR (PPBS)",
-      RBS: "RANDOM BLOOD SUGAR (RBS)",
-      WIDAL: "WIDAL TEST",
-      "BT & CT": "BLEEDING TIME & CLOTTING TIME (BT & CT)",
-      "URINE R/M": "URINE ROUTINE AND MICROSCOPY",
-      "URINE RE": "URINE ROUTINE EXAMINATION"
-    };
-    return names[key] || raw.toUpperCase();
-  }
+  /* ==========================================================================
+     1. COMBINED PATHOLOGY LAB A4 REPORT (AUTO PAGINATION + WIDAL MATRIX)
+     ========================================================================== */
+  function openCombinedA4Print(report, opts = {}) {
+    const d = loadReportDesign(opts.labId, opts.lab);
+    const p = report.patient || {};
+    const fullName = [p.title, p.patient_name].filter(Boolean).join(" ") || "Walk-in Patient";
+    const uhid = p.uhid || String(report.id || "").slice(0, 10).toUpperCase();
+    const verifyUrl = `${window.location.origin}/verify.html?token=${encodeURIComponent(report.id || uhid)}`;
 
-  function buildTestGroupRowsHTML(testGroup, design) {
-    const colSpan = 2 + (design.showUnit ? 1 : 0) + (design.showRef ? 1 : 0) + (design.showStatus ? 1 : 0);
-    const rows = testGroup.rows || [];
+    const metaHtml = buildPatientMetaBlock(d, {
+      patientName: fullName,
+      ageGender: `${p.age ?? "-"} ${p.age_unit || "Y"} / ${p.gender || "-"}`,
+      mobile: p.mobile || "",
+      address: p.address || "",
+      uhid: uhid,
+      date: report.order_date || "",
+      doctor: report.ref_doctor || "Self",
+      extraKey: "Sample Type",
+      extraLabel: p.sample_type || "Standard"
+    });
+
+    const bannerHtml = d.showReportBanner !== false
+      ? `<div class="acd-report-banner-title">LABORATORY INVESTIGATION REPORT ${report.is_verified ? "• VERIFIED" : ""}</div>`
+      : "";
+
+    // Flatten test blocks into chunks that fit comfortably on A4 (~22 rows per page)
+    const testBlocks = [];
     const dilutions = ["1:20", "1:40", "1:80", "1:160", "1:320", "1:640"];
     const antigens = ["S. Typhi O", "S. Typhi H", "S. Para Typhi AH", "S. Para Typhi BH"];
-    const overall = rows.find(r => r.parameter_name === "Widal Test (Overall Result)");
-    const isWidal = !!overall && antigens.some(a => rows.some(r => r.parameter_name.startsWith(a + " - ")));
 
-    let html = `<tr class="acd-test-group-header"><td colspan="${colSpan}">${esc(fullTestName(testGroup.test_name))}</td></tr>`;
+    (report.tests || []).forEach(t => {
+      const rows = (t.rows || []).filter(r => String(r.result_value ?? "").trim() !== "");
+      if (!rows.length) return;
 
-    if (isWidal) {
-      html += `
-        <tr>
-          <td><strong>WIDAL TEST (OVERALL)</strong></td>
-          <td><strong>${esc(overall.result_value || "-")}</strong></td>
-          ${design.showUnit ? `<td>-</td>` : ""}
-          ${design.showRef ? `<td>Positive / Negative</td>` : ""}
-          ${design.showStatus ? `<td>-</td>` : ""}
-        </tr>
-        <tr>
-          <td colspan="${colSpan}">
+      const overall = rows.find(r => r.parameter_name === "Widal Test (Overall Result)");
+      const isWidal = !!overall && rows.some(r => r.parameter_name.includes(" - 1:"));
+
+      if (isWidal) {
+        let matrixHtml = `
+          <tr class="acd-test-group-header"><td colspan="5">${esc(t.test_name.toUpperCase())}</td></tr>
+          <tr>
+            <td><strong>Widal Overall Result</strong></td>
+            <td colspan="4"><strong>${esc(overall.result_value)}</strong></td>
+          </tr>
+          <tr><td colspan="5">
             <table class="acd-widal-table">
-              <thead><tr><th>ANTIGEN</th>${dilutions.map(d => `<th>${d}</th>`).join("")}</tr></thead>
+              <thead><tr><th>Antigen</th>${dilutions.map(dl => `<th>${dl}</th>`).join("")}</tr></thead>
               <tbody>
                 ${antigens.map(ant => `
                   <tr>
                     <td>${esc(ant)}</td>
-                    ${dilutions.map(d => {
-                      const cell = rows.find(x => x.parameter_name === ant + " - " + d);
+                    ${dilutions.map(dl => {
+                      const cell = rows.find(x => x.parameter_name === `${ant} - ${dl}`);
                       return `<td>${esc(cell?.result_value || "-")}</td>`;
                     }).join("")}
                   </tr>
                 `).join("")}
               </tbody>
             </table>
-          </td>
-        </tr>
-      `;
-    } else {
+          </td></tr>
+        `;
+        testBlocks.push({ html: matrixHtml, weight: 8 });
+        return;
+      }
+
+      let grp = `<tr class="acd-test-group-header"><td colspan="5">${esc(t.test_name.toUpperCase())}</td></tr>`;
       rows.forEach(r => {
-        const val = String(r.result_value ?? "").trim();
-        if (!val) return;
-        const flag = r.status_flag || evaluateFlag(val, r.reference_range);
-        const isAbnormal = flag === "Low" || flag === "High" || flag === "CRITICAL";
-        html += `
+        const fl = r.status_flag || "";
+        const isAbn = fl === "Low" || fl === "High" || fl === "CRITICAL";
+        grp += `
           <tr>
             <td>${esc(r.parameter_name)}</td>
-            <td class="${isAbnormal ? "acd-res-abnormal" : "acd-res-normal"}">${esc(val)}</td>
-            ${design.showUnit ? `<td>${esc(r.unit || "-")}</td>` : ""}
-            ${design.showRef ? `<td>${esc(r.reference_range || "-")}</td>` : ""}
-            ${design.showStatus ? `<td class="${isAbnormal ? "acd-res-abnormal" : ""}">${esc(flag || "-")}</td>` : ""}
+            <td class="${isAbn ? "acd-res-abnormal" : "acd-res-normal"}">${esc(r.result_value)}</td>
+            ${d.showUnit !== false ? `<td>${esc(r.unit || "-")}</td>` : ""}
+            ${d.showRef !== false ? `<td>${esc(r.reference_range || "-")}</td>` : ""}
+            ${d.showStatus !== false ? `<td class="${isAbn ? "acd-res-abnormal" : ""}">${esc(fl || "-")}</td>` : ""}
           </tr>
         `;
       });
+      if (t.clinical_note) {
+        grp += `<tr class="acd-clinical-note-row"><td colspan="5">Note: ${esc(t.clinical_note)}</td></tr>`;
+      }
+      testBlocks.push({ html: grp, weight: rows.length + 2 });
+    });
+
+    if (!testBlocks.length) {
+      testBlocks.push({ html: `<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:18px">No filled test results available to print.</td></tr>`, weight: 2 });
     }
 
-    if (testGroup.clinical_note && String(testGroup.clinical_note).trim()) {
-      html += `<tr class="acd-clinical-note-row"><td colspan="${colSpan}"><strong>Note / Interpretation:</strong> ${esc(testGroup.clinical_note)}</td></tr>`;
-    }
+    // Paginate blocks across A4 pages
+    const pagesChunks = [[]];
+    let currentWeight = 0;
+    testBlocks.forEach(blk => {
+      if (currentWeight + blk.weight > 22 && pagesChunks[pagesChunks.length - 1].length > 0) {
+        pagesChunks.push([blk.html]);
+        currentWeight = blk.weight;
+      } else {
+        pagesChunks[pagesChunks.length - 1].push(blk.html);
+        currentWeight += blk.weight;
+      }
+    });
 
-    return html;
-  }
+    const overlay = ensureOverlay();
+    const vp = document.getElementById("acdPrintViewport");
+    document.getElementById("acdPrintTitle").textContent = `🖨️ Combined A4 Lab Report — ${fullName} (${pagesChunks.length} Page)`;
 
-  function createPageShell(report, design, pageIndex) {
-    const page = document.createElement("div");
-    page.className = "acd-a4-page";
-    const headerH = Number(design.headerHeightMm || 0);
-    page.style.setProperty("--report-accent", design.accentColor || "#0b4fa8");
-    page.style.setProperty("--report-font-family", design.fontFamily || "Arial, Helvetica, sans-serif");
-    page.style.setProperty("--report-font-size", design.fontSize || "11px");
-    page.style.setProperty("--report-header-size", design.headerFontSize || "20px");
-    page.style.setProperty("--report-sub-header-size", design.subHeaderFontSize || "10.5px");
-    page.style.setProperty("--report-patient-size", design.patientFontSize || "11px");
-    page.style.setProperty("--report-heading-size", design.testHeadingFontSize || "11.5px");
-    page.style.setProperty("--report-row-pad", design.rowSpacing || "4.5px");
-    page.style.setProperty("--report-margin-top", (Number(design.marginTopMm ?? 10)) + "mm");
-    page.style.setProperty("--report-margin-bottom", (Number(design.marginBottomMm ?? 9)) + "mm");
-    page.style.setProperty("--report-margin-side", (Number(design.marginSideMm ?? 12)) + "mm");
-    page.style.setProperty("--report-header-min-h", headerH > 0 ? headerH + "mm" : "auto");
-    page.style.setProperty("--patient-gap-top", (Number(design.patientGapMm ?? 2)) + "mm");
-    page.style.setProperty("--report-gap-top", (Number(design.reportGapMm ?? 2)) + "mm");
-
-    const topHtml = buildFullHeaderHTML(design) + buildPatientBoxHTML(report, design, pageIndex);
-    page.innerHTML = `
-      <div class="acd-a4-top">${topHtml}</div>
-      <div class="acd-a4-body">
-        <table class="acd-report-table">${buildTableHeadHTML(design)}<tbody></tbody></table>
-      </div>
-      <div class="acd-a4-footer-slot"></div>
+    const tableHead = `
+      <thead>
+        <tr>
+          <th style="width:34%">Investigation / Parameter</th>
+          <th style="width:18%">Result</th>
+          ${d.showUnit !== false ? `<th style="width:12%">Unit</th>` : ""}
+          ${d.showRef !== false ? `<th style="width:24%">Reference Range</th>` : ""}
+          ${d.showStatus !== false ? `<th style="width:12%">Flag</th>` : ""}
+        </tr>
+      </thead>
     `;
-    return page;
-  }
 
-  function applyMobileViewportScale(viewport) {
-    const pages = viewport.querySelectorAll(".acd-a4-page");
-    if (!pages.length) return;
-    const availWidth = Math.max(280, window.innerWidth - 20);
-    const a4Px = 794;
-    if (window.innerWidth <= 820 && availWidth < a4Px) {
-      const scale = availWidth / a4Px;
-      pages.forEach(p => {
-        p.style.transform = `scale(${scale.toFixed(4)})`;
-        p.style.marginBottom = `-${Math.round(1123 * (1 - scale) - 14)}px`;
-      });
-    } else {
-      pages.forEach(p => { p.style.transform = ""; p.style.marginBottom = ""; });
-    }
-  }
-
-  function buildWhatsAppMessage(report, design, verifyUrl = "") {
-    const p = report.patient || {};
-    const fullName = [p.title, p.patient_name].filter(Boolean).join(" ").trim() || "Patient";
-    const testsList = (report.tests || []).map(t => t.test_name).filter(Boolean).join(", ");
-    const lines = [
-      `*${design.labName || "PATHOLOGY LABORATORY"}*`,
-      `📋 *Billing & Pathology Investigation Report*`,
-      `👤 *Patient:* ${fullName} (${p.age || "-"} ${p.age_unit || "Y"} / ${p.gender || "-"})`,
-      `🆔 *Patient ID:* ${patientId(report)}`,
-      `📅 *Date:* ${report.order_date || "-"}`
-    ];
-    if (testsList) lines.push(`🧪 *Tests:* ${testsList}`);
-    if (report.billing) {
-      lines.push(`💰 *Billing:* Total ₹${report.billing.total || 0} | Paid ₹${report.billing.paid || 0} | Due ₹${report.billing.due || 0}`);
-    }
-    if (verifyUrl) lines.push(`🔗 *View & Download Verified Report PDF:* ${verifyUrl}`);
-    return lines.join("\n");
-  }
-
-  async function ensureHtml2Pdf() {
-    if (typeof window.html2pdf === "function") return window.html2pdf;
-    await new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
-      s.onload = resolve;
-      s.onerror = () => reject(new Error("PDF generator library could not load."));
-      document.head.appendChild(s);
-    });
-    return window.html2pdf;
-  }
-
-  async function renderPagesIntoContainer(container, report, design, currentLabId) {
-    container.innerHTML = "";
-    const validGroups = (report.tests || [])
-      .map(t => ({
-        test_name: t.test_name,
-        clinical_note: t.clinical_note || "",
-        rows: (t.rows || []).filter(r => String(r.result_value ?? "").trim() !== "")
-      }))
-      .filter(t => t.rows.length > 0);
-
-    if (!validGroups.length) return [];
-
-    const isVerified = report.is_verified !== false;
-    const pages = [];
-    let currentPage = createPageShell(report, design, 1);
-    currentPage.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, 1, 1, isVerified);
-    container.appendChild(currentPage);
-    pages.push(currentPage);
-
-    const getMaxBodyHeight = pageEl => pageEl.querySelector(".acd-a4-body").clientHeight || 620;
-
-    validGroups.forEach(group => {
-      const tbody = currentPage.querySelector("tbody");
-      const groupHtml = buildTestGroupRowsHTML(group, design);
-      const beforeHtml = tbody.innerHTML;
-      tbody.insertAdjacentHTML("beforeend", groupHtml);
-
-      if (currentPage.querySelector(".acd-report-table").offsetHeight > getMaxBodyHeight(currentPage) && beforeHtml.trim() !== "") {
-        tbody.innerHTML = beforeHtml;
-        currentPage = createPageShell(report, design, pages.length + 1);
-        currentPage.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, pages.length + 1, pages.length + 1, isVerified);
-        container.appendChild(currentPage);
-        pages.push(currentPage);
-        currentPage.querySelector("tbody").insertAdjacentHTML("beforeend", groupHtml);
-      }
-
-      while (currentPage.querySelector(".acd-report-table").offsetHeight > getMaxBodyHeight(currentPage)) {
-        const activeTbody = currentPage.querySelector("tbody");
-        if (activeTbody.querySelectorAll("tr").length <= 2) break;
-        const overflowRows = [];
-        while (currentPage.querySelector(".acd-report-table").offsetHeight > getMaxBodyHeight(currentPage) && activeTbody.querySelectorAll("tr").length > 2) {
-          const lastTr = activeTbody.lastElementChild;
-          overflowRows.unshift(lastTr.outerHTML);
-          lastTr.remove();
-        }
-        if (!overflowRows.length) break;
-        currentPage = createPageShell(report, design, pages.length + 1);
-        currentPage.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, pages.length + 1, pages.length + 1, isVerified);
-        container.appendChild(currentPage);
-        pages.push(currentPage);
-        const colSpan = 2 + (design.showUnit ? 1 : 0) + (design.showRef ? 1 : 0) + (design.showStatus ? 1 : 0);
-        currentPage.querySelector("tbody").innerHTML =
-          `<tr class="acd-test-group-header"><td colspan="${colSpan}">${esc(fullTestName(group.test_name))} (Contd.)</td></tr>` + overflowRows.join("");
-      }
-    });
-
-    const totalPages = pages.length;
-    pages.forEach((pg, idx) => {
-      pg.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, idx + 1, totalPages, isVerified);
-    });
-
-    const qrUrl = await resolveQrVerificationUrl(report, currentLabId);
-    pages.forEach(pg => {
-      if (design.showQr) renderQrInto(pg.querySelector("[data-acd-qr]"), qrUrl);
-      renderBarcodeInto(pg.querySelector("[data-acd-barcode]"), patientId(report));
-    });
-
-    return { pages, qrUrl };
-  }
-
-  async function generateReportPdfBlob(report, currentLabId, labObj) {
-    const design = loadReportDesign(currentLabId, labObj);
-    const html2pdf = await ensureHtml2Pdf();
-    const host = document.createElement("div");
-    host.style.cssText = "position:fixed;left:-9999px;top:0;width:210mm;background:#fff;z-index:-1;";
-    document.body.appendChild(host);
-
-    try {
-      const rendered = await renderPagesIntoContainer(host, report, design, currentLabId);
-      const pages = rendered.pages || [];
-      if (!pages.length) throw new Error("No test results available for PDF generation.");
-
-      const wrapper = document.createElement("div");
-      wrapper.style.width = "210mm";
-      pages.forEach((pg, idx) => {
-        pg.style.boxShadow = "none";
-        pg.style.margin = "0";
-        pg.style.transform = "none";
-        if (idx < pages.length - 1) pg.style.pageBreakAfter = "always";
-        wrapper.appendChild(pg);
-      });
-      host.innerHTML = "";
-      host.appendChild(wrapper);
-
-      const safeName = String(report.patient?.patient_name || "Patient").replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "Patient";
-      const fileName = `${safeName}_Lab_Report.pdf`;
-
-      const blob = await html2pdf()
-        .set({ margin: 0, filename: fileName, image: { type: "jpeg", quality: 0.96 }, html2canvas: { scale: 2, useCORS: true, logging: false }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" } })
-        .from(wrapper)
-        .outputPdf("blob");
-      return { blob, fileName, qrUrl: rendered.qrUrl };
-    } finally {
-      host.remove();
-    }
-  }
-
-  async function downloadReportAsPdf(report, currentLabId, labObj) {
-    const { blob, fileName } = await generateReportPdfBlob(report, currentLabId, labObj);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    return fileName;
-  }
-
-  async function shareReportOnWhatsApp(report, currentLabId, labObj, triggerBtn = null) {
-    const design = loadReportDesign(currentLabId, labObj);
-    const originalLabel = triggerBtn ? triggerBtn.textContent : "";
-    if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = "⏳ Sending WhatsApp..."; }
-
-    try {
-      const rawMobile = String(report.patient?.mobile || "").replace(/\D/g, "");
-      const phone = rawMobile.length === 10 ? "91" + rawMobile : rawMobile;
-      const qrUrl = await resolveQrVerificationUrl(report, currentLabId);
-      const msgText = buildWhatsAppMessage(report, design, qrUrl);
-
-      if (design.waDeliveryMode === "cloud_api" && design.waCloudUrl && design.waCloudToken) {
-        if (!phone || phone.length < 10) {
-          if (typeof window.acdNotify === "function") window.acdNotify("Valid 10-digit mobile number required for Direct WhatsApp.", true);
-          return;
-        }
-        const apiRes = await fetch(design.waCloudUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + design.waCloudToken
-          },
-          body: JSON.stringify({
-            messaging_product: "whatsapp",
-            to: phone,
-            type: "text",
-            text: { body: msgText }
-          })
-        });
-        if (!apiRes.ok) {
-          const errJ = await apiRes.json().catch(() => ({}));
-          throw new Error(errJ.error?.message || "WhatsApp Cloud API error.");
-        }
-        if (typeof window.acdNotify === "function") {
-          window.acdNotify("✓ Billing & Report sent directly to +" + phone + " (Zero Login Needed)!");
-        }
-        return;
-      }
-
-      const { blob, fileName } = await generateReportPdfBlob(report, currentLabId, labObj);
-      const pdfFile = new File([blob], fileName, { type: "application/pdf" });
-
-      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-        await navigator.share({ files: [pdfFile], title: fileName, text: msgText });
-        return;
-      }
-
-      const dlUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = dlUrl;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
-
-      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msgText)}` : `https://api.whatsapp.com/send?text=${encodeURIComponent(msgText)}`, "_blank", "noopener");
-    } catch (err) {
-      if (typeof window.acdNotify === "function") window.acdNotify("WhatsApp Notice: " + err.message, true);
-      const text = buildWhatsAppMessage(report, design, "");
-      const rawMobile = String(report.patient?.mobile || "").replace(/\D/g, "");
-      const phone = rawMobile.length === 10 ? "91" + rawMobile : rawMobile;
-      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-    } finally {
-      if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = originalLabel; }
-    }
-  }
-
-  function ensureOverlay() {
-    let overlay = document.getElementById("acdPrintOverlay");
-    if (overlay) return overlay;
-
-    overlay = document.createElement("div");
-    overlay.id = "acdPrintOverlay";
-    overlay.className = "hidden";
-    overlay.innerHTML = `
-      <div class="acd-print-toolbar">
-        <div class="acd-print-toolbar-title">
-          <span>🖨️ Combined A4 Report Preview</span>
-          <small id="acdPrintPageCount" style="color:#93c5fd"></small>
+    vp.innerHTML = pagesChunks.map((chunk, idx) => `
+      <div class="acd-a4-page">
+        <div class="acd-a4-top">
+          ${buildHeaderHtml(d)}
+          ${metaHtml}
+          ${bannerHtml}
         </div>
-        <div class="acd-print-toolbar-actions">
-          <button type="button" class="acd-btn-print primary" id="acdDoPrintBtn">🖨️ Print A4</button>
-          <button type="button" class="acd-btn-print pdf" id="acdDoPdfBtn">📄 Download PDF</button>
-          <button type="button" class="acd-btn-print whatsapp" id="acdDoWhatsappBtn">📲 Send PDF on WhatsApp</button>
-          <button type="button" class="acd-btn-print close" id="acdClosePrintBtn">✕ Close</button>
+        <div class="acd-a4-body">
+          <table class="acd-report-table">
+            ${tableHead}
+            <tbody>${chunk.join("")}</tbody>
+          </table>
         </div>
+        ${buildFooterHtml(d, idx + 1, pagesChunks.length)}
       </div>
-      <div class="acd-print-viewport" id="acdPrintViewport"></div>
-    `;
-    document.body.appendChild(overlay);
+    `).join("");
 
-    document.getElementById("acdClosePrintBtn").onclick = () => overlay.classList.add("hidden");
-    document.getElementById("acdDoPrintBtn").onclick = () => window.print();
-    window.addEventListener("resize", () => {
-      if (!overlay.classList.contains("hidden")) applyMobileViewportScale(document.getElementById("acdPrintViewport"));
-    });
+    vp.querySelectorAll(".acd-a4-page").forEach(el => applyDesignCssVars(el, d));
+    renderCodesOnPages(vp, verifyUrl, uhid);
 
-    return overlay;
+    document.getElementById("acdOverlayPdfBtn").onclick = () =>
+      downloadOverlayAsPdf(`${fullName.replace(/[^a-zA-Z0-9_-]+/g, "_")}_Lab_Report.pdf`);
+    document.getElementById("acdOverlayWaBtn").onclick = () =>
+      shareReportOnWhatsApp(report, opts.labId, opts.lab, document.getElementById("acdOverlayWaBtn"));
+
+    overlay.classList.remove("hidden");
   }
 
-  async function openCombinedA4Print(report, options = {}) {
-    const currentLabId = options.labId || window.labId || null;
-    const labObj = options.lab || null;
-    const design = loadReportDesign(currentLabId, labObj);
+  /* ==========================================================================
+     2. HOSPITAL OPD PRESCRIPTION & RECEIPT A4 SLIP
+     ========================================================================== */
+  function openOpdSlipPrint(opd, opts = {}) {
+    const d = loadReportDesign(opts.labId, opts.lab);
+    const uhid = opd.uhid || "UHID-" + String(opd.id || "").slice(0, 6).toUpperCase();
+    const verifyUrl = `${window.location.origin}/verify.html?token=${encodeURIComponent(uhid)}`;
 
-    const validGroups = (report.tests || [])
-      .map(t => ({ test_name: t.test_name, clinical_note: t.clinical_note || "", rows: (t.rows || []).filter(r => String(r.result_value ?? "").trim() !== "") }))
-      .filter(t => t.rows.length > 0);
+    const metaHtml = buildPatientMetaBlock(d, {
+      patientName: opd.patient_name || "Patient",
+      ageGender: `${opd.age ?? "-"} ${opd.age_unit || "Y"} / ${opd.gender || "-"}`,
+      mobile: opd.mobile || "",
+      address: opd.address || "",
+      uhid: `${uhid} (Token #${opd.token_no || 1})`,
+      date: opd.visit_date || "",
+      doctor: `${opd.doctor_name || "Doctor"} (${opd.department || "OPD"})`,
+      extraKey: "Vitals / BP",
+      extraLabel: opd.bp_pulse || "Recorded at Desk"
+    });
 
-    if (!validGroups.length) {
-      if (typeof window.acdNotify === "function") window.acdNotify("Print करने के लिए कम से कम एक Test Result भरें।");
+    const overlay = ensureOverlay();
+    const vp = document.getElementById("acdPrintViewport");
+    document.getElementById("acdPrintTitle").textContent = `🩺 OPD Prescription & Receipt — ${opd.patient_name}`;
+
+    vp.innerHTML = `
+      <div class="acd-a4-page">
+        <div class="acd-a4-top">
+          ${buildHeaderHtml(d)}
+          ${metaHtml}
+          <div class="acd-report-banner-title">OUT-PATIENT (OPD) CONSULTATION SLIP &amp; RECEIPT</div>
+        </div>
+        <div class="acd-a4-body" style="display:flex;flex-direction:column;justify-content:space-between;padding-top:8px">
+          <div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:10px;margin-bottom:10px;background:#f8fafc">
+              <strong style="color:${esc(d.accentColor)};font-size:12px">Chief Complaints / Symptoms:</strong>
+              <p style="margin:5px 0 0;font-size:12px;white-space:pre-line">${esc(opd.symptoms || "Routine Consultation")}</p>
+            </div>
+            <div style="border:1.5px solid #94a3b8;border-radius:6px;padding:12px;min-height:115mm">
+              <strong style="color:${esc(d.accentColor)};font-size:14px">℞ Clinical Advice, Medicines &amp; Investigations:</strong>
+              <p style="margin:8px 0 0;font-size:12.5px;line-height:1.65;white-space:pre-line">${esc(opd.prescription_notes || "")}</p>
+            </div>
+          </div>
+          <table class="acd-report-table" style="margin-top:10px">
+            <thead><tr><th>Consultation Fee</th><th>Discount</th><th>Paid (${esc(opd.payment_mode || "Cash")})</th><th>Balance Due</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>₹${Number(opd.fee_amount || 0)}</strong></td>
+                <td>₹${Number(opd.discount_amount || 0)}</td>
+                <td style="color:#15803d"><strong>₹${Number(opd.paid_amount || 0)}</strong></td>
+                <td style="color:#b91c1c"><strong>₹${Number(opd.due_amount || 0)}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        ${buildFooterHtml(d, 1, 1, opd.doctor_name || d.rightSigName)}
+      </div>
+    `;
+
+    vp.querySelectorAll(".acd-a4-page").forEach(el => applyDesignCssVars(el, d));
+    renderCodesOnPages(vp, verifyUrl, uhid);
+    document.getElementById("acdOverlayPdfBtn").onclick = () =>
+      downloadOverlayAsPdf(`${(opd.patient_name || "OPD").replace(/[^a-zA-Z0-9_-]+/g, "_")}_OPD_Slip.pdf`);
+    document.getElementById("acdOverlayWaBtn").onclick = () =>
+      shareTextOnWhatsApp(
+        opd.mobile,
+        `*${d.labName}*\nOPD Receipt & Prescription\nPatient: ${opd.patient_name}\nUHID: ${uhid} | Token: #${opd.token_no || 1}\nDoctor: ${opd.doctor_name}\nPaid: ₹${opd.paid_amount} | Due: ₹${opd.due_amount}\nAdvice: ${opd.prescription_notes || "Follow doctor instructions"}`,
+        opts.labId,
+        opts.lab
+      );
+    overlay.classList.remove("hidden");
+  }
+
+  /* ==========================================================================
+     3. HOSPITAL SURGERY / DELIVERY DISCHARGE SUMMARY & FINAL BILL A4
+     ========================================================================== */
+  function openSurgeryBillPrint(surg, opts = {}) {
+    const d = loadReportDesign(opts.labId, opts.lab);
+    const uhid = surg.uhid || "IPD-" + String(surg.id || "").slice(0, 6).toUpperCase();
+    const netBill = Math.max(0, Number(surg.package_amount || 0) - Number(surg.discount_amount || 0));
+
+    const metaHtml = buildPatientMetaBlock(d, {
+      patientName: surg.patient_name || "Patient",
+      ageGender: `${surg.age ?? "-"} Y / ${surg.gender || "-"}`,
+      mobile: surg.mobile || "",
+      address: surg.address || "",
+      uhid: uhid,
+      date: `${surg.admission_date || ""} to ${surg.discharge_date || "Continuing"}`,
+      doctor: surg.surgeon_name || "Consultant Surgeon",
+      extraKey: "Case Category",
+      extraLabel: `${surg.case_type || "Surgery"} (${surg.status || "Admitted"})`
+    });
+
+    const overlay = ensureOverlay();
+    const vp = document.getElementById("acdPrintViewport");
+    document.getElementById("acdPrintTitle").textContent = `🏥 Discharge Summary & Final Bill — ${surg.patient_name}`;
+
+    vp.innerHTML = `
+      <div class="acd-a4-page">
+        <div class="acd-a4-top">
+          ${buildHeaderHtml(d)}
+          ${metaHtml}
+          <div class="acd-report-banner-title">DISCHARGE SUMMARY &amp; HOSPITAL INDOOR BILL</div>
+        </div>
+        <div class="acd-a4-body" style="padding-top:8px">
+          <div style="border:1px solid #cbd5e1;border-radius:6px;padding:10px;margin-bottom:10px;background:#f8fafc">
+            <div><strong>Procedure / Operation Performed:</strong> ${esc(surg.procedure_name)}</div>
+            <div style="margin-top:4px"><strong>Operating Surgeon:</strong> ${esc(surg.surgeon_name || "-")} &nbsp;|&nbsp; <strong>Anesthetist:</strong> ${esc(surg.anesthetist_name || "-")}</div>
+          </div>
+
+          <div style="border:1px solid #94a3b8;border-radius:6px;padding:10px;min-height:65mm;margin-bottom:12px">
+            <strong style="color:${esc(d.accentColor)}">Clinical Course, Operative Findings &amp; Discharge Advice:</strong>
+            <p style="margin:6px 0 0;font-size:12px;line-height:1.6;white-space:pre-line">${esc(surg.discharge_notes || "Patient operated/managed safely. Condition stable at discharge. Follow-up after 7 days.")}</p>
+          </div>
+
+          <table class="acd-report-table">
+            <thead><tr><th>Billing Particulars</th><th style="text-align:right">Amount (₹)</th></tr></thead>
+            <tbody>
+              <tr><td>Hospital &amp; OT Package Charges (${esc(surg.procedure_name)})</td><td style="text-align:right">₹${Number(surg.package_amount || 0).toLocaleString("en-IN")}</td></tr>
+              <tr><td>Less: Concession / Discount</td><td style="text-align:right">- ₹${Number(surg.discount_amount || 0).toLocaleString("en-IN")}</td></tr>
+              <tr class="acd-test-group-header"><td>Net Payable Hospital Bill</td><td style="text-align:right">₹${netBill.toLocaleString("en-IN")}</td></tr>
+              <tr><td>Total Amount Paid (${esc(surg.payment_mode || "Cash")})</td><td style="text-align:right;color:#15803d"><strong>₹${Number(surg.paid_amount || 0).toLocaleString("en-IN")}</strong></td></tr>
+              <tr><td>Balance Due Amount</td><td style="text-align:right;color:#b91c1c"><strong>₹${Number(surg.due_amount || 0).toLocaleString("en-IN")}</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        ${buildFooterHtml(d, 1, 1, surg.surgeon_name || d.rightSigName)}
+      </div>
+    `;
+
+    vp.querySelectorAll(".acd-a4-page").forEach(el => applyDesignCssVars(el, d));
+    renderCodesOnPages(vp, `${window.location.origin}/verify.html?token=${encodeURIComponent(uhid)}`, uhid);
+    document.getElementById("acdOverlayPdfBtn").onclick = () =>
+      downloadOverlayAsPdf(`${(surg.patient_name || "Discharge").replace(/[^a-zA-Z0-9_-]+/g, "_")}_Discharge_Bill.pdf`);
+    document.getElementById("acdOverlayWaBtn").onclick = () =>
+      shareTextOnWhatsApp(
+        surg.mobile,
+        `*${d.labName}*\nHospital Discharge & Final Bill\nPatient: ${surg.patient_name} (${uhid})\nProcedure: ${surg.procedure_name}\nNet Bill: ₹${netBill} | Paid: ₹${surg.paid_amount} | Due: ₹${surg.due_amount}`,
+        opts.labId,
+        opts.lab
+      );
+    overlay.classList.remove("hidden");
+  }
+
+  /* ==========================================================================
+     4. CP / DOCTOR COMMISSION PAYOUT VOUCHER PRINT
+     ========================================================================== */
+  function openCpVoucherPrint(voucher, opts = {}) {
+    const d = loadReportDesign(opts.labId, opts.lab);
+    const overlay = ensureOverlay();
+    const vp = document.getElementById("acdPrintViewport");
+    document.getElementById("acdPrintTitle").textContent = `🧾 CP Payout Voucher — ${voucher.cp_name}`;
+
+    vp.innerHTML = `
+      <div class="acd-a4-page" style="height:148mm;min-height:148mm;max-height:148mm">
+        <div class="acd-a4-top">
+          ${buildHeaderHtml(d)}
+          <div class="acd-report-banner-title">REFERRAL / CP COMMISSION PAYMENT VOUCHER</div>
+        </div>
+        <div class="acd-a4-body" style="padding-top:10px">
+          <table class="acd-report-table">
+            <tbody>
+              <tr><td><strong>Voucher No:</strong></td><td>${esc(voucher.voucher_no || "VCH-" + Date.now())}</td><td><strong>Date:</strong></td><td>${esc(voucher.entry_date || "")}</td></tr>
+              <tr><td><strong>Paid To (CP / Doctor):</strong></td><td><strong>${esc(voucher.cp_name)}</strong></td><td><strong>Payment Mode:</strong></td><td>${esc(voucher.payment_mode || "Cash")}</td></tr>
+              <tr><td><strong>Amount Paid:</strong></td><td colspan="3" style="font-size:15px;color:#15803d"><strong>₹${Number(voucher.paid_amount || 0).toLocaleString("en-IN")}/-</strong></td></tr>
+              <tr><td><strong>Remarks / Reference:</strong></td><td colspan="3">${esc(voucher.notes || "Referral Commission Settlement")}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        ${buildFooterHtml(d, 1, 1, "Receiver / CP Signature")}
+      </div>
+    `;
+    vp.querySelectorAll(".acd-a4-page").forEach(el => applyDesignCssVars(el, d));
+    document.getElementById("acdOverlayPdfBtn").onclick = () => downloadOverlayAsPdf(`CP_Voucher_${voucher.cp_name}.pdf`);
+    overlay.classList.remove("hidden");
+  }
+
+  /* ==========================================================================
+     5. DIRECT CLOUD WHATSAPP API + LINK FALLBACK
+     ========================================================================== */
+  async function shareTextOnWhatsApp(mobile, textMessage, labId, lab = null, btnEl = null) {
+    const cleanPhone = String(mobile || "").replace(/\D/g, "");
+    const phoneWithCode = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+    if (!phoneWithCode) {
+      alert("Patient mobile number is missing!");
       return;
     }
 
-    const overlay = ensureOverlay();
-    const viewport = document.getElementById("acdPrintViewport");
-    viewport.innerHTML = "";
-    overlay.classList.remove("hidden");
+    const d = loadReportDesign(labId, lab);
+    if (d.waDeliveryMode === "cloud_api" && d.waCloudUrl && d.waCloudToken) {
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳ Sending API..."; }
+      try {
+        const res = await fetch(d.waCloudUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + d.waCloudToken
+          },
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            to: phoneWithCode,
+            type: "text",
+            text: { body: textMessage }
+          })
+        });
+        if (!res.ok) throw new Error("Cloud API HTTP " + res.status);
+        if (window.acdNotify) window.acdNotify("✓ WhatsApp message sent directly via Cloud API!");
+        return;
+      } catch (err) {
+        console.warn("Cloud API fallback to wa.me:", err);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = "📲 Send WhatsApp"; }
+      }
+    }
 
-    const waBtn = document.getElementById("acdDoWhatsappBtn");
-    waBtn.onclick = () => shareReportOnWhatsApp(report, currentLabId, labObj, waBtn);
-
-    const pdfBtn = document.getElementById("acdDoPdfBtn");
-    pdfBtn.onclick = async () => {
-      const orig = pdfBtn.textContent;
-      pdfBtn.disabled = true;
-      pdfBtn.textContent = "⏳ Saving PDF...";
-      try { await downloadReportAsPdf(report, currentLabId, labObj); }
-      finally { pdfBtn.disabled = false; pdfBtn.textContent = orig; }
-    };
-
-    const { pages } = await renderPagesIntoContainer(viewport, report, design, currentLabId);
-    document.getElementById("acdPrintPageCount").textContent = `(${pages.length} A4 Page${pages.length > 1 ? "s" : ""})`;
-    applyMobileViewportScale(viewport);
-
-    if (options.autoPrint) setTimeout(() => window.print(), 250);
+    const waUrl = `https://wa.me/${phoneWithCode}?text=${encodeURIComponent(textMessage)}`;
+    window.open(waUrl, "_blank");
   }
 
-  window.ACDPrintModule = {
-    DEFAULT_DESIGN,
+  async function shareReportOnWhatsApp(report, labId, lab = null, btnEl = null) {
+    const d = loadReportDesign(labId, lab);
+    const p = report.patient || {};
+    const verifyUrl = `${window.location.origin}/verify.html?token=${encodeURIComponent(report.id || "")}`;
+    const testNames = (report.tests || []).map(t => t.test_name).join(", ");
+    const bill = report.billing || {};
+
+    const msg = [
+      `*${d.labName}*`,
+      `Hello *${p.patient_name || "Patient"}*, your Diagnostic Report is ready.`,
+      `Tests: ${testNames || "Pathology Investigation"}`,
+      `Date: ${report.order_date || ""}`,
+      bill.total ? `Bill: ₹${bill.total} | Paid: ₹${bill.paid || 0} | Due: ₹${bill.due || 0}` : "",
+      `Download / Verify Digital Report PDF:`,
+      verifyUrl
+    ].filter(Boolean).join("\n");
+
+    await shareTextOnWhatsApp(p.mobile, msg, labId, lab, btnEl);
+  }
+
+  window.ACDPrintModule = Object.freeze({
     loadReportDesign,
     saveReportDesign,
     syncReportDesignFromCloud,
     openCombinedA4Print,
-    downloadReportAsPdf,
+    openOpdSlipPrint,
+    openSurgeryBillPrint,
+    openCpVoucherPrint,
     shareReportOnWhatsApp,
-    evaluateFlag
-  };
+    shareTextOnWhatsApp
+  });
 })();
