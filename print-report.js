@@ -508,7 +508,13 @@
     document.getElementById("acdOverlayWaBtn").onclick = () =>
       shareTextOnWhatsApp(
         opd.mobile,
-        `*${d.labName}*\nOPD Receipt & Prescription\nPatient: ${opd.patient_name}\nUHID: ${uhid} | Token: #${opd.token_no || 1}\nDoctor: ${opd.doctor_name}\nPaid: ₹${opd.paid_amount} | Due: ₹${opd.due_amount}\nAdvice: ${opd.prescription_notes || "Follow doctor instructions"}`,
+        `*${d.labName}*
+OPD Receipt & Prescription
+Patient: ${opd.patient_name}
+UHID: ${uhid} | Token: #${opd.token_no || 1}
+Doctor: ${opd.doctor_name}
+Paid: ₹${opd.paid_amount} | Due: ₹${opd.due_amount}
+Advice: ${opd.prescription_notes || "Follow doctor instructions"}`,
         opts.labId,
         opts.lab
       );
@@ -579,7 +585,11 @@
     document.getElementById("acdOverlayWaBtn").onclick = () =>
       shareTextOnWhatsApp(
         surg.mobile,
-        `*${d.labName}*\nHospital Discharge & Final Bill\nPatient: ${surg.patient_name} (${uhid})\nProcedure: ${surg.procedure_name}\nNet Bill: ₹${netBill} | Paid: ₹${surg.paid_amount} | Due: ₹${surg.due_amount}`,
+        `*${d.labName}*
+Hospital Discharge & Final Bill
+Patient: ${surg.patient_name} (${uhid})
+Procedure: ${surg.procedure_name}
+Net Bill: ₹${netBill} | Paid: ₹${surg.paid_amount} | Due: ₹${surg.due_amount}`,
         opts.labId,
         opts.lab
       );
