@@ -258,6 +258,8 @@ td.empty{text-align:center;color:#94a3b8;font-style:italic;height:36px}
 .bed-card.occ{border-color:#fca5a5;background:#fef2f2}
 .nav-btn.hosp-btn.active{background:#0d9488;color:#fff}
 .nav-btn.hisab-btn.active{background:#7c3aed;color:#fff}
+tr.row-high-alert{background:#fff5f5 !important}
+tr.row-normal-alert{background:#f0fdf4 !important}
 html.acd-staff-locked [data-owner-only="true"]{display:none !important}
 
 html.acd-lab-admin .super-btn,
@@ -283,11 +285,11 @@ html.acd-lab-admin #superAdminCenter{display:none !important}
     </div>
 
     <nav class="cmd-nav" id="nav">
-      <button class="nav-btn hisab-btn" data-page="Live Hisab" data-owner-only="true">📊 Live Hisab &amp; Cash</button>
+      <button class="nav-btn active" data-page="New Patient Entry" data-mod="lab" title="Shortcut: F2">🧪 Lab Entry [F2]</button>
       <button class="nav-btn hosp-btn" data-page="OPD Desk" data-mod="hospital">🩺 OPD Desk</button>
-      <button class="nav-btn hosp-btn" data-page="Surgery & IPD" data-mod="hospital">🏥 Surgery / OT &amp; IPD</button>
-      <button class="nav-btn active" data-page="New Patient Entry" data-mod="lab" title="Shortcut: F2">🧪 Lab Entry <small style="opacity:.75">[F2]</small></button>
-      <button class="nav-btn" data-page="Saved Reports" data-mod="lab" title="Shortcut: F4">▣ Lab Reports <small style="opacity:.75">[F4]</small></button>
+      <button class="nav-btn hosp-btn" data-page="Surgery & IPD" data-mod="hospital">🏥 Surgery / IPD</button>
+      <button class="nav-btn" data-page="Saved Reports" data-mod="lab" title="Shortcut: F4">▣ Reports [F4]</button>
+      <button class="nav-btn hisab-btn" data-page="Live Hisab" data-owner-only="true">📊 Live Hisab</button>
 
       <div class="nav-dd" data-dd-group="masters">
         <button type="button" class="nav-btn" data-dd-trigger="ddMasters">☷ Master &amp; Rates ▾</button>
@@ -807,16 +809,17 @@ html.acd-lab-admin #superAdminCenter{display:none !important}
             <table>
               <thead>
                 <tr>
-                  <th style="width:28%">Investigation / Parameter</th>
-                  <th style="width:17%">Result Value</th>
-                  <th style="width:13%">Unit</th>
-                  <th style="width:24%">Reference Range (Age/Sex)</th>
-                  <th style="width:14%">Flag / Alert</th>
-                  <th style="width:4%"></th>
+                  <th style="width:27%">Investigation / Parameter</th>
+                  <th style="width:16%">Result Value</th>
+                  <th style="width:12%">Unit</th>
+                  <th style="width:23%">Normal Range (Age/Sex)</th>
+                  <th style="width:12%">Flag</th>
+                  <th style="width:5%;text-align:center" title="Include in Print (R.P.)">R.P.</th>
+                  <th style="width:5%"></th>
                 </tr>
               </thead>
               <tbody id="testRows">
-                <tr><td class="empty" colspan="6">ऊपर से CBC, Widal, Malaria, Typhoid, LFT, KFT आदि टेस्ट चुनें — रेट अपने-आप जुड़ जाएगा।</td></tr>
+                <tr><td class="empty" colspan="7">ऊपर से CBC, Widal, Malaria, Typhoid, LFT, KFT आदि टेस्ट चुनें — रेट अपने-आप जुड़ जाएगा।</td></tr>
               </tbody>
             </table>
           </div>
@@ -2091,7 +2094,7 @@ function renderRows() {
 
     out.push(
       '<tr class="test-heading-row" style="background:#eef5ff;font-weight:800;color:#0b4fa8">' +
-      '<td colspan="4">' + safe(t.test_name.toUpperCase()) + '</td>' +
+      '<td colspan="5">' + safe(t.test_name.toUpperCase()) + '</td>' +
       '<td><div style="display:flex;align-items:center;gap:3px"><span style="font-size:11px">₹</span><input type="number" min="0" data-inline-price="' + safe(t.id) + '" value="' + priceVal + '" title="Editable Test Rate" style="height:25px;width:70px;font-weight:700;color:#059669"></div></td>' +
       '<td><button type="button" class="btn danger" data-remove-test="' + safe(t.id) + '" title="Remove Test">×</button></td>' +
       '</tr>'
@@ -2141,6 +2144,7 @@ function renderRows() {
         '<td><input data-edit-unit="' + i + '" value="' + safe(r.unit || "-") + '" style="height:27px;min-width:58px"></td>' +
         '<td><input data-edit-ref="' + i + '" value="' + safe(r.reference_range || "-") + '" style="height:27px;min-width:100px"></td>' +
         '<td class="result-status">' + (st ? '<span class="badge ' + badgeCls + '">' + st + '</span>' : '') + '</td>' +
+        '<td style="text-align:center"><input type="checkbox" data-rp-check="' + i + '" ' + (r.include_in_print !== false ? 'checked' : '') + ' style="width:15px;height:15px;cursor:pointer" title="Print this parameter"></td>' +
         '<td><button type="button" class="btn danger" data-remove-param="' + i + '" title="Remove Row">−</button></td>' +
         '</tr>'
       );
@@ -3127,7 +3131,7 @@ function buildCurrentEntryReportObject(orderIdOverride = null) {
     test_name: t.test_name,
     clinical_note: getTestClinicalNote(t.test_name) || getTestClinicalNote(t.test_code),
     rows: flatRows
-      .filter(r => r.test_id === t.id)
+      .filter(r => r.test_id === t.id && r.include_in_print !== false)
       .map(r => ({
         parameter_name: r.parameter_name,
         result_value: r.result_value,
@@ -4397,7 +4401,6 @@ async function init() {
   applySaasModeAndPermissions();
   await loadTodayLiveQueue();
   await flushOfflineSyncQueue();
-  if (role !== "staff" && currentSaasMode !== "lab_only") navigateToPage("Live Hisab");
   $("date").value = new Date().toISOString().slice(0, 10);
   say("✓ Enterprise LIMS Ready • " + catalogue.length + " tests cached for Offline & Online.");
   $("mobile")?.focus();
@@ -5023,7 +5026,7 @@ tick();
 setInterval(tick, 1000);
 
 /* ============================================================================
-   HOSPITAL, LIVE HISAB, OPD, SURGERY/OT, IPD BEDS, CP LEDGER & AUDIT ENGINE
+   UNIFIED HOSPITAL + LAB ENGINE (ZERO DUPLICATION, SHARED HELPERS)
    ============================================================================ */
 let staffRole = sessionStorage.getItem("acd_staff_role") || "owner";
 let currentSaasMode = "hospital_lab_all";
@@ -5036,10 +5039,54 @@ function isStaffRestricted() {
   return role !== "super_admin" && ["receptionist", "lab_technician", "accountant"].includes(staffRole);
 }
 
+/* Shared helper to save any hospital record online + offline queue */
+async function saveTenantRecord(storeName, tableName, record) {
+  if (window.ACDOfflineDB) await window.ACDOfflineDB.putRecord(storeName, labId, record);
+  if (navigator.onLine) {
+    const { error } = await db.from(tableName).insert(record);
+    if (error) throw error;
+  } else if (window.ACDOfflineDB) {
+    await window.ACDOfflineDB.enqueueSyncJob(labId, tableName, "insert", record);
+  }
+}
+
+/* Shared helper to transfer patient between OPD, Lab & Surgery without retyping */
+function transferPatientContext(target, data) {
+  if (target === "lab") {
+    resetEntryForm();
+    $("mobile").value = data.mobile || "";
+    $("patient").value = data.patient_name || "";
+    $("age").value = data.age || "";
+    if (data.age_unit) $("ageUnit").value = data.age_unit;
+    $("gender").value = data.gender || "Male";
+    $("patientAddress").value = data.address || "";
+    $("doctor").value = data.doctor_name || "Self";
+    if ($("labUhid")) $("labUhid").value = data.uhid || generateUhid();
+    navigateToPage("New Patient Entry");
+    $("testSearch")?.focus();
+  } else if (target === "surgery") {
+    $("sgMobile").value = data.mobile || "";
+    $("sgPatientName").value = data.patient_name || "";
+    $("sgAge").value = data.age || "";
+    $("sgGender").value = data.gender || "Female";
+    $("sgAddress").value = data.address || "";
+    $("sgUhid").value = data.uhid || generateUhid();
+    navigateToPage("Surgery & IPD");
+  }
+}
+
+/* R.P. (Report Print) checkbox toggle in Lab Result Table */
+$("testRows")?.addEventListener("change", e => {
+  const cb = e.target.closest("[data-rp-check]");
+  if (!cb) return;
+  const idx = Number(cb.dataset.rpCheck);
+  if (flatRows[idx]) flatRows[idx].include_in_print = !!cb.checked;
+});
+
 async function logAuditEvent(moduleName, actionType, summary, amount = 0) {
   if (!labId) return;
   const payload = {
-    id: crypto.randomUUID ? crypto.randomUUID() : "aud-" + Date.now(),
+    id: crypto.randomUUID(),
     lab_id: labId,
     module_name: moduleName,
     action_type: actionType,
@@ -5049,25 +5096,16 @@ async function logAuditEvent(moduleName, actionType, summary, amount = 0) {
     staff_role: staffRole || role || "owner",
     created_at: new Date().toISOString()
   };
-  try {
-    if (window.ACDOfflineDB) await window.ACDOfflineDB.putRecord("audit_logs", labId, payload);
-    if (navigator.onLine) await db.from("hospital_audit_logs").insert(payload);
-    else if (window.ACDOfflineDB) await window.ACDOfflineDB.enqueueSyncJob(labId, "hospital_audit_logs", "insert", payload);
-  } catch (e) {}
+  try { await saveTenantRecord("audit_logs", "hospital_audit_logs", payload); } catch (e) {}
 }
 
 function applySaasModeAndPermissions() {
   const curLab = labs.find(x => x.id === labId);
   if (curLab?.saas_mode) currentSaasMode = curLab.saas_mode;
-  const labelMap = {
-    lab_only: "Mode 1: Lab Only",
-    hospital_only: "Mode 2: Hospital Only",
-    hospital_lab_all: "Mode 3: Full Hospital + Lab"
-  };
+  const labelMap = { lab_only: "Mode 1: Lab Only", hospital_only: "Mode 2: Hospital Only", hospital_lab_all: "Mode 3: Full Hospital + Lab" };
   if ($("labPlanBadge")) $("labPlanBadge").textContent = labelMap[currentSaasMode] || "Full Hospital + Lab";
   if ($("brandModeSubtitle")) $("brandModeSubtitle").textContent = labelMap[currentSaasMode] || "All-in-One Hospital + LIMS";
   if ($("staffRoleBadge")) $("staffRoleBadge").textContent = "Role: " + String(staffRole || "owner").toUpperCase();
-
   document.documentElement.classList.toggle("acd-staff-locked", isStaffRestricted());
 
   document.querySelectorAll("#nav [data-mod]").forEach(el => {
@@ -5079,61 +5117,44 @@ function applySaasModeAndPermissions() {
 }
 
 async function lookupUnifiedPatientByMobile(mob) {
-  if (!labId || String(mob || "").trim().length !== 10) return null;
+  if (!labId || String(mob || "").trim().length !== 10 || !navigator.onLine) return null;
   const cleanMob = mob.trim();
-  try {
-    if (navigator.onLine) {
-      const { data: opdHit } = await db.from("hospital_opd_visits").select("uhid, patient_name, age, age_unit, gender, address").eq("lab_id", labId).eq("mobile", cleanMob).order("created_at", { ascending: false }).limit(1);
-      if (opdHit?.length) return opdHit[0];
-      const { data: labHit } = await db.from("lab_patients").select("uhid, patient_name, age, age_unit, gender, address").eq("lab_id", labId).eq("mobile", cleanMob).order("created_at", { ascending: false }).limit(1);
-      if (labHit?.length) return labHit[0];
-    }
-  } catch (e) {}
-  return null;
+  const { data: opdHit } = await db.from("hospital_opd_visits").select("uhid, patient_name, age, age_unit, gender, address").eq("lab_id", labId).eq("mobile", cleanMob).order("created_at", { ascending: false }).limit(1);
+  if (opdHit?.length) return opdHit[0];
+  const { data: labHit } = await db.from("lab_patients").select("uhid, patient_name, age, age_unit, gender, address").eq("lab_id", labId).eq("mobile", cleanMob).order("created_at", { ascending: false }).limit(1);
+  return labHit?.[0] || null;
 }
 
 $("saLabsTableBody")?.addEventListener("change", async e => {
   const sel = e.target.closest("[data-sa-saas-mode]");
   if (!sel) return;
-  const targetId = sel.dataset.saSaasMode;
-  const newMode = sel.value;
-  try {
-    await db.rpc("acd_set_tenant_saas_mode", { p_lab_id: targetId, p_saas_mode: newMode });
-    const lObj = labs.find(x => x.id === targetId);
-    if (lObj) lObj.saas_mode = newMode;
-    if (targetId === labId) applySaasModeAndPermissions();
-    acdNotify("✓ Client SaaS Mode updated to " + newMode);
-  } catch (err) {
-    acdNotify("Error updating mode: " + err.message, true);
-  }
+  const targetId = sel.dataset.saSaasMode, newMode = sel.value;
+  await db.rpc("acd_set_tenant_saas_mode", { p_lab_id: targetId, p_saas_mode: newMode });
+  const lObj = labs.find(x => x.id === targetId);
+  if (lObj) lObj.saas_mode = newMode;
+  if (targetId === labId) applySaasModeAndPermissions();
+  acdNotify("✓ Client SaaS Mode updated to " + newMode);
 });
 
 async function loadLiveHisabDashboard() {
   if (!labId) return;
   const from = $("hisabFromDate").value || todayIso();
   const to = $("hisabToDate").value || todayIso();
-  $("hisabFromDate").value = from;
-  $("hisabToDate").value = to;
+  $("hisabFromDate").value = from; $("hisabToDate").value = to;
 
   let opdList = [], labList = [], surgList = [], expList = [], cpList = [], handoverList = [];
-  try {
-    if (navigator.onLine) {
-      const [rOpd, rLab, rSurg, rExp, rCp, rHand] = await Promise.all([
-        db.from("hospital_opd_visits").select("*").eq("lab_id", labId).gte("visit_date", from).lte("visit_date", to),
-        db.from("lab_orders").select("id, order_date, total_amount, discount_amount, paid_amount, payment_mode, patient:lab_patients(patient_name, mobile, uhid)").eq("lab_id", labId).is("report_deleted_at", null).gte("order_date", from).lte("order_date", to),
-        db.from("hospital_surgeries").select("*").eq("lab_id", labId).gte("admission_date", from).lte("admission_date", to),
-        db.from("hospital_expenses").select("*").eq("lab_id", labId).gte("expense_date", from).lte("expense_date", to),
-        db.from("hospital_cp_ledger").select("*").eq("lab_id", labId).gte("entry_date", from).lte("entry_date", to),
-        db.from("hospital_cash_handovers").select("*").eq("lab_id", labId).order("created_at", { ascending: false }).limit(15)
-      ]);
-      opdList = rOpd.data || [];
-      labList = rLab.data || [];
-      surgList = rSurg.data || [];
-      expList = rExp.data || [];
-      cpList = rCp.data || [];
-      handoverList = rHand.data || [];
-    }
-  } catch (e) {}
+  if (navigator.onLine) {
+    const [rOpd, rLab, rSurg, rExp, rCp, rHand] = await Promise.all([
+      db.from("hospital_opd_visits").select("*").eq("lab_id", labId).gte("visit_date", from).lte("visit_date", to),
+      db.from("lab_orders").select("id, order_date, total_amount, discount_amount, paid_amount, payment_mode, patient:lab_patients(patient_name, mobile, uhid)").eq("lab_id", labId).is("report_deleted_at", null).gte("order_date", from).lte("order_date", to),
+      db.from("hospital_surgeries").select("*").eq("lab_id", labId).gte("admission_date", from).lte("admission_date", to),
+      db.from("hospital_expenses").select("*").eq("lab_id", labId).gte("expense_date", from).lte("expense_date", to),
+      db.from("hospital_cp_ledger").select("*").eq("lab_id", labId).gte("entry_date", from).lte("entry_date", to),
+      db.from("hospital_cash_handovers").select("*").eq("lab_id", labId).order("created_at", { ascending: false }).limit(15)
+    ]);
+    opdList = rOpd.data || []; labList = rLab.data || []; surgList = rSurg.data || [];
+    expList = rExp.data || []; cpList = rCp.data || []; handoverList = rHand.data || [];
+  }
 
   let opdIn = 0, labIn = 0, surgIn = 0, cashIn = 0, bankIn = 0, totalPatientDue = 0;
   const dueRows = [];
@@ -5191,7 +5212,7 @@ async function loadLiveHisabDashboard() {
   $("hsTotalPatientDue").textContent = `Patient Due Baki: ₹${totalPatientDue.toLocaleString("en-IN")}`;
 
   if ($("shExpectedCash")) $("shExpectedCash").value = cashInGalla;
-  updateShiftDiff();
+  if ($("shDiffCash")) $("shDiffCash").value = Number($("shActualCash")?.value || 0) - cashInGalla;
 
   $("hsDueRows").innerHTML = dueRows.length
     ? dueRows.map(d => `<tr><td><span class="badge">${safe(d.mod)}</span></td><td><strong>${safe(d.name)}</strong><br><small>${safe(d.uhid)}</small></td><td>${safe(d.date)}</td><td>₹${d.total}</td><td style="color:#059669">₹${d.paid}</td><td style="color:#dc2626;font-weight:800">₹${d.due}</td><td><button type="button" class="btn green" data-hs-collect="${safe(d.mod)}::${safe(d.id)}::${d.total}">Collect</button></td></tr>`).join("")
@@ -5216,11 +5237,10 @@ async function loadLiveHisabDashboard() {
     : '<tr><td colspan="6" class="empty">No shift closings yet.</td></tr>';
 }
 
-function updateShiftDiff() {
-  if ($("shDiffCash")) $("shDiffCash").value = Number($("shActualCash")?.value || 0) - Number($("shExpectedCash")?.value || 0);
-}
 $("shOpeningCash")?.addEventListener("input", loadLiveHisabDashboard);
-$("shActualCash")?.addEventListener("input", updateShiftDiff);
+$("shActualCash")?.addEventListener("input", () => {
+  if ($("shDiffCash")) $("shDiffCash").value = Number($("shActualCash").value || 0) - Number($("shExpectedCash").value || 0);
+});
 $("hisabTodayBtn")?.addEventListener("click", () => { $("hisabFromDate").value = todayIso(); $("hisabToDate").value = todayIso(); loadLiveHisabDashboard(); });
 $("hisabRefreshBtn")?.addEventListener("click", loadLiveHisabDashboard);
 
@@ -5228,7 +5248,7 @@ $("shSaveLockBtn")?.addEventListener("click", async () => {
   const exp = Number($("shExpectedCash").value || 0), act = Number($("shActualCash").value || 0), diff = act - exp;
   if (!(await acdConfirm(`Lock Shift Cash Handover?\nExpected: ₹${exp}\nCounted: ₹${act}\nDiff: ₹${diff}`))) return;
   const payload = { id: crypto.randomUUID(), lab_id: labId, handover_date: todayIso(), shift_name: $("shShiftName").value, opening_cash: Number($("shOpeningCash").value || 0), expected_cash: exp, actual_counted_cash: act, difference_amount: diff, handed_over_by: user?.email || "Staff", notes: $("shNotes").value.trim(), is_locked: true };
-  if (navigator.onLine) await db.from("hospital_cash_handovers").insert(payload);
+  await saveTenantRecord("cash_handovers", "hospital_cash_handovers", payload);
   await logAuditEvent("Cash Handover", "SHIFT_LOCK", `${payload.shift_name} locked. Counted ₹${act}`, act);
   acdNotify("🔒 Shift Cash Handover Locked!");
   await loadLiveHisabDashboard();
@@ -5255,28 +5275,17 @@ $("opdMobile")?.addEventListener("input", async () => {
 async function loadOpdModule() {
   if (!labId) return;
   if (!$("opdDate").value) $("opdDate").value = todayIso();
-  try {
-    if (navigator.onLine) {
-      const { data } = await db.from("hospital_opd_visits").select("*").eq("lab_id", labId).order("created_at", { ascending: false }).limit(200);
-      opdCache = data || [];
-    }
-  } catch (e) {}
+  if (navigator.onLine) {
+    const { data } = await db.from("hospital_opd_visits").select("*").eq("lab_id", labId).order("created_at", { ascending: false }).limit(200);
+    opdCache = data || [];
+  }
   $("opdTokenNo").value = opdCache.filter(x => x.visit_date === todayIso()).length + 1;
   $("opdRowsBody").innerHTML = opdCache.length
     ? opdCache.map(o => `<tr><td><strong>#${safe(o.token_no||1)}</strong><br><small>${safe(o.uhid||"")}</small></td><td>${safe(o.visit_date)}</td><td><strong>${safe(o.patient_name)}</strong><br><small>${safe(o.mobile||"")}</small></td><td>${safe(o.doctor_name)}<br><small>${safe(o.department||"")}</small></td><td>₹${o.fee_amount} / <span style="color:#059669">₹${o.paid_amount}</span> / <span style="color:#dc2626">₹${o.due_amount}</span></td><td>${o.cp_name ? `${safe(o.cp_name)} (₹${o.cp_commission})` : "—"}</td><td><div class="actions"><button type="button" class="btn" data-opd-print="${safe(o.id)}">🖨️ Slip</button><button type="button" class="btn light" data-opd-lab="${safe(o.id)}">🧪 Lab</button><button type="button" class="btn danger" data-owner-only="true" data-opd-del="${safe(o.id)}">×</button></div></td></tr>`).join("")
     : '<tr><td colspan="7" class="empty">No OPD visits yet.</td></tr>';
 
   $("opdRowsBody").querySelectorAll("[data-opd-print]").forEach(b => { b.onclick = () => { const r = opdCache.find(x => x.id === b.dataset.opdPrint); if (r) window.ACDPrintModule.openOpdSlipPrint(r, { labId, lab: labs.find(x => x.id === labId) }); }; });
-  $("opdRowsBody").querySelectorAll("[data-opd-lab]").forEach(b => {
-    b.onclick = () => {
-      const r = opdCache.find(x => x.id === b.dataset.opdLab);
-      if (!r) return;
-      resetEntryForm();
-      $("mobile").value = r.mobile || ""; $("patient").value = r.patient_name || ""; $("age").value = r.age || ""; $("gender").value = r.gender || "Male"; $("patientAddress").value = r.address || ""; $("doctor").value = r.doctor_name || "Self"; if ($("labUhid")) $("labUhid").value = r.uhid || "";
-      navigateToPage("New Patient Entry");
-      $("testSearch")?.focus();
-    };
-  });
+  $("opdRowsBody").querySelectorAll("[data-opd-lab]").forEach(b => { b.onclick = () => { const r = opdCache.find(x => x.id === b.dataset.opdLab); if (r) transferPatientContext("lab", r); }; });
   $("opdRowsBody").querySelectorAll("[data-opd-del]").forEach(b => {
     b.onclick = async () => {
       if (isStaffRestricted()) return acdNotify("🔒 Only Owner can delete OPD records!", true);
@@ -5288,33 +5297,40 @@ async function loadOpdModule() {
   });
 }
 
-$("opdSavePrintBtn")?.addEventListener("click", async () => {
-  const pName = $("opdPatientName").value.trim();
-  if (!pName) return acdNotify("Enter patient name.", true);
+function collectOpdFormData() {
   const rawUhid = $("opdUhidBadge").textContent.replace("UHID: ", "").trim();
   const finalUhid = rawUhid && rawUhid !== "Auto" ? rawUhid : generateUhid();
-  const cpName = $("opdCpName").value.trim(), cpComm = Number($("opdCpComm").value || 0);
-  const rec = { id: crypto.randomUUID(), lab_id: labId, uhid: finalUhid, token_no: Number($("opdTokenNo").value || 1), visit_date: $("opdDate").value || todayIso(), patient_name: pName, mobile: $("opdMobile").value.trim() || null, age: $("opdAge").value ? Number($("opdAge").value) : null, age_unit: $("opdAgeUnit").value, gender: $("opdGender").value, address: $("opdAddress").value.trim() || null, doctor_name: $("opdDoctor").value.trim() || "Duty Doctor", department: $("opdDept").value, bp_pulse: $("opdVitals").value.trim() || null, symptoms: $("opdSymptoms").value.trim() || null, prescription_notes: $("opdRxNotes").value.trim() || null, fee_amount: Number($("opdFee").value || 0), discount_amount: Number($("opdDiscount").value || 0), paid_amount: Number($("opdPaid").value || 0), due_amount: Number($("opdDue").value || 0), payment_mode: $("opdPayMode").value, cp_name: cpName || null, cp_commission: cpComm, status: "Completed", created_by: user?.email || "" };
-  if (navigator.onLine) await db.from("hospital_opd_visits").insert(rec);
-  if (cpName && cpComm > 0) await createAutoCpEntry("OPD", cpName, pName, finalUhid, rec.fee_amount, cpComm);
+  return {
+    id: crypto.randomUUID(), lab_id: labId, uhid: finalUhid, token_no: Number($("opdTokenNo").value || 1),
+    visit_date: $("opdDate").value || todayIso(), patient_name: $("opdPatientName").value.trim(),
+    mobile: $("opdMobile").value.trim() || null, age: $("opdAge").value ? Number($("opdAge").value) : null,
+    age_unit: $("opdAgeUnit").value, gender: $("opdGender").value, address: $("opdAddress").value.trim() || null,
+    doctor_name: $("opdDoctor").value.trim() || "Duty Doctor", department: $("opdDept").value,
+    bp_pulse: $("opdVitals").value.trim() || null, symptoms: $("opdSymptoms").value.trim() || null,
+    prescription_notes: $("opdRxNotes").value.trim() || null, fee_amount: Number($("opdFee").value || 0),
+    discount_amount: Number($("opdDiscount").value || 0), paid_amount: Number($("opdPaid").value || 0),
+    due_amount: Number($("opdDue").value || 0), payment_mode: $("opdPayMode").value,
+    cp_name: $("opdCpName").value.trim() || null, cp_commission: Number($("opdCpComm").value || 0),
+    status: "Completed", created_by: user?.email || ""
+  };
+}
+
+$("opdSavePrintBtn")?.addEventListener("click", async () => {
+  if (!$("opdPatientName").value.trim()) return acdNotify("Enter patient name.", true);
+  const rec = collectOpdFormData();
+  await saveTenantRecord("opd_visits", "hospital_opd_visits", rec);
+  if (rec.cp_name && rec.cp_commission > 0) await createAutoCpEntry("OPD", rec.cp_name, rec.patient_name, rec.uhid, rec.fee_amount, rec.cp_commission);
   await loadOpdModule();
   window.ACDPrintModule.openOpdSlipPrint(rec, { labId, lab: labs.find(x => x.id === labId) });
 });
 
 $("opdSendToLabBtn")?.addEventListener("click", () => {
-  const pName = $("opdPatientName").value.trim();
-  if (!pName) return acdNotify("Enter patient name first.", true);
-  resetEntryForm();
-  $("mobile").value = $("opdMobile").value.trim(); $("patient").value = pName; $("age").value = $("opdAge").value; $("ageUnit").value = $("opdAgeUnit").value; $("gender").value = $("opdGender").value; $("patientAddress").value = $("opdAddress").value.trim(); $("doctor").value = $("opdDoctor").value.trim() || "Self"; if ($("labUhid")) $("labUhid").value = generateUhid();
-  navigateToPage("New Patient Entry");
-  $("testSearch")?.focus();
+  if (!$("opdPatientName").value.trim()) return acdNotify("Enter patient name first.", true);
+  transferPatientContext("lab", collectOpdFormData());
 });
-
 $("opdSendToSurgBtn")?.addEventListener("click", () => {
-  const pName = $("opdPatientName").value.trim();
-  if (!pName) return acdNotify("Enter patient name first.", true);
-  $("sgMobile").value = $("opdMobile").value.trim(); $("sgPatientName").value = pName; $("sgAge").value = $("opdAge").value; $("sgGender").value = $("opdGender").value; $("sgAddress").value = $("opdAddress").value.trim(); $("sgUhid").value = generateUhid();
-  navigateToPage("Surgery & IPD");
+  if (!$("opdPatientName").value.trim()) return acdNotify("Enter patient name first.", true);
+  transferPatientContext("surgery", collectOpdFormData());
 });
 $("opdClearBtn")?.addEventListener("click", () => { ["opdMobile","opdPatientName","opdAge","opdAddress","opdVitals","opdSymptoms","opdRxNotes","opdCpName"].forEach(id => $(id).value = ""); $("opdCpComm").value = "0"; $("opdUhidBadge").textContent = "UHID: Auto"; });
 $("opdRefreshBtn")?.addEventListener("click", loadOpdModule);
@@ -5335,12 +5351,10 @@ $("tabIpdBedsBtn")?.addEventListener("click", () => { $("surgRegPane").classList
 async function loadSurgeryModule() {
   if (!labId) return;
   if (!$("sgAdmitDate").value) $("sgAdmitDate").value = todayIso();
-  try {
-    if (navigator.onLine) {
-      const { data } = await db.from("hospital_surgeries").select("*").eq("lab_id", labId).order("created_at", { ascending: false }).limit(200);
-      surgCache = data || [];
-    }
-  } catch (e) {}
+  if (navigator.onLine) {
+    const { data } = await db.from("hospital_surgeries").select("*").eq("lab_id", labId).order("created_at", { ascending: false }).limit(200);
+    surgCache = data || [];
+  }
   $("sgRowsBody").innerHTML = surgCache.length
     ? surgCache.map(s => `<tr><td>${safe(s.admission_date)}<br><small>${safe(s.uhid||"")}</small></td><td><strong>${safe(s.patient_name)}</strong><br><small>${safe(s.mobile||"")}</small></td><td><span class="badge badge-verified">${safe(s.case_type)}</span><br>${safe(s.procedure_name)}</td><td>₹${s.package_amount} / <span style="color:#059669">₹${s.paid_amount}</span> / <span style="color:#dc2626">₹${s.due_amount}</span></td><td data-owner-only="true" style="color:#059669;font-weight:800">₹${s.net_margin}</td><td><span class="badge ${s.status==="Discharged"?"badge-normal":"badge-warn"}">${safe(s.status)}</span></td><td><div class="actions"><button type="button" class="btn" data-sg-print="${safe(s.id)}">🖨️ Bill</button><button type="button" class="btn danger" data-owner-only="true" data-sg-del="${safe(s.id)}">×</button></div></td></tr>`).join("")
     : '<tr><td colspan="7" class="empty">No surgery / delivery records yet.</td></tr>';
@@ -5362,7 +5376,7 @@ $("sgSavePrintBtn")?.addEventListener("click", async () => {
   calcSurgeryTotals();
   const uhid = $("sgUhid").value.trim() || generateUhid(), cpName = $("sgCpName").value.trim(), cpComm = Number($("sgCpComm").value || 0);
   const rec = { id: crypto.randomUUID(), lab_id: labId, uhid, admission_date: $("sgAdmitDate").value || todayIso(), discharge_date: $("sgDischargeDate").value || null, patient_name: pName, mobile: $("sgMobile").value.trim() || null, age: $("sgAge").value ? Number($("sgAge").value) : null, gender: $("sgGender").value, address: $("sgAddress").value.trim() || null, case_type: $("sgCaseType").value, procedure_name: proc, surgeon_name: $("sgSurgeon").value.trim() || null, anesthetist_name: $("sgAnesthetist").value.trim() || null, package_amount: Number($("sgPackage").value || 0), discount_amount: Number($("sgDiscount").value || 0), paid_amount: Number($("sgPaid").value || 0), due_amount: Number($("sgDue").value || 0), payment_mode: $("sgPayMode").value, surgeon_fee: Number($("sgSurgeonFee").value || 0), anesthesia_fee: Number($("sgAnesthFee").value || 0), ot_consumables_cost: Number($("sgOtCost").value || 0), net_margin: Number($("sgNetMargin").value || 0), cp_name: cpName || null, cp_commission: cpComm, discharge_notes: $("sgNotes").value.trim() || null, status: $("sgStatus").value, created_by: user?.email || "" };
-  if (navigator.onLine) await db.from("hospital_surgeries").insert(rec);
+  await saveTenantRecord("surgeries", "hospital_surgeries", rec);
   if (cpName && cpComm > 0) await createAutoCpEntry("Surgery", cpName, pName, uhid, rec.package_amount, cpComm);
   await loadSurgeryModule();
   window.ACDPrintModule.openSurgeryBillPrint(rec, { labId, lab: labs.find(x => x.id === labId) });
@@ -5385,15 +5399,14 @@ async function loadIpdBeds() {
 }
 $("addBedBtn")?.addEventListener("click", async () => {
   const bedNo = $("bedNo").value.trim(); if (!bedNo) return;
-  await db.from("hospital_ipd_beds").insert({ id: crypto.randomUUID(), lab_id: labId, ward_name: $("bedWard").value, bed_no: bedNo, daily_rate: Number($("bedRate").value || 500), status: "Available" });
+  await saveTenantRecord("ipd_beds", "hospital_ipd_beds", { id: crypto.randomUUID(), lab_id: labId, ward_name: $("bedWard").value, bed_no: bedNo, daily_rate: Number($("bedRate").value || 500), status: "Available" });
   $("bedNo").value = ""; await loadIpdBeds();
 });
 
 let cpCache = [];
 async function createAutoCpEntry(sourceModule, cpName, patientName, uhid, billAmount, commissionAmount) {
   if (!labId || !cpName || Number(commissionAmount) <= 0) return;
-  const entry = { id: crypto.randomUUID(), lab_id: labId, entry_date: todayIso(), cp_name: cpName, cp_type: "CP / Referral", source_module: sourceModule, patient_name: patientName, uhid, bill_amount: Number(billAmount || 0), commission_amount: Number(commissionAmount || 0), paid_amount: 0, payment_mode: "Cash" };
-  if (navigator.onLine) await db.from("hospital_cp_ledger").insert(entry);
+  await saveTenantRecord("cp_ledger", "hospital_cp_ledger", { id: crypto.randomUUID(), lab_id: labId, entry_date: todayIso(), cp_name: cpName, cp_type: "CP / Referral", source_module: sourceModule, patient_name: patientName, uhid, bill_amount: Number(billAmount || 0), commission_amount: Number(commissionAmount || 0), paid_amount: 0, payment_mode: "Cash" });
 }
 async function loadCpLedgerModule() {
   if (!labId) return;
@@ -5426,7 +5439,7 @@ $("cpRecordPayoutBtn")?.addEventListener("click", async () => {
   const cpName = $("cpPayName").value.trim(), amt = Number($("cpPayAmount").value || 0);
   if (!cpName || amt <= 0) return acdNotify("Enter CP name & payout amount.", true);
   const v = { id: crypto.randomUUID(), lab_id: labId, entry_date: $("cpPayDate").value || todayIso(), cp_name: cpName, source_module: "Payout Voucher", patient_name: "Commission Settlement", bill_amount: 0, commission_amount: 0, paid_amount: amt, payment_mode: $("cpPayMode").value, voucher_no: "VCH-" + String(Date.now()).slice(-6), notes: $("cpPayNotes").value.trim() };
-  if (navigator.onLine) await db.from("hospital_cp_ledger").insert(v);
+  await saveTenantRecord("cp_ledger", "hospital_cp_ledger", v);
   await logAuditEvent("CP Ledger", "CP_PAYOUT", `Paid ₹${amt} to ${cpName}`, amt);
   $("cpPayAmount").value = ""; await loadCpLedgerModule();
   window.ACDPrintModule.openCpVoucherPrint(v, { labId, lab: labs.find(x => x.id === labId) });
