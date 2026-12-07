@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07172d">
-<title>3-in-1 SaaS Plans &amp; Billing | ACD BITTU LAB &amp; HOSPITAL CLOUD</title>
+<title>Subscription Plans &amp; Billing | ACD BITTU LAB CLOUD</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#07172d;--blue:#0866df;--ink:#18263a;--muted:#667085;--line:#e1e7ef;--bg:#f3f6fa;--green:#078447;--red:#b42318;--purple:#7c3aed}
@@ -12,16 +12,15 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,Arial,Helvetica,sans-serif}
 .top{min-height:58px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 22px;gap:12px}
 .brand{font-weight:800;letter-spacing:.3px}
-.top button,.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}
+.top button,.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;transition:opacity .15s ease}
 .top button{background:#fff;color:var(--navy)}
-.wrap{max-width:1160px;margin:24px auto;padding:0 16px}
+.wrap{max-width:1140px;margin:24px auto;padding:0 16px}
 .heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-h1{font-size:23px;margin:0 0 6px}
+h1{font-size:24px;margin:0 0 6px}
 .sub{color:var(--muted);font-size:13px}
 .btn{background:var(--blue);color:#fff}
 .btn.secondary{background:#e8eef6;color:#344054}
 .btn.purple{background:var(--purple);color:#fff}
-.btn.green{background:var(--green);color:#fff}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .notice{padding:12px 14px;border-radius:8px;background:#edf5ff;border:1px solid #d5e7ff;color:#245a9d;margin:12px 0;line-height:1.5}
 .notice.error{background:#fff0f1;border-color:#ffd6da;color:var(--red)}
@@ -29,111 +28,160 @@ h1{font-size:23px;margin:0 0 6px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
 .plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
 .plan-card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 8px rgba(15,23,42,.04)}
-.plan-card.popular{border-color:var(--blue);box-shadow:0 8px 24px rgba(8,102,223,.14)}
+.plan-card.popular{border-color:var(--blue);box-shadow:0 8px 24px rgba(8,102,223,.12);position:relative}
 .plan-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;background:#dbeafe;color:#1d4ed8;margin-bottom:8px}
 .plan-title{font-size:17px;font-weight:800;margin:0 0 6px}
 .plan-price{font-size:24px;font-weight:900;color:var(--navy);margin:6px 0}
 .plan-renew{font-size:12px;color:var(--green);font-weight:700;margin-bottom:12px}
 .plan-features{list-style:none;padding:0;margin:0 0 16px;font-size:12.5px;color:#334155;display:flex;flex-direction:column;gap:7px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
-.kicker{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
-.value{font-size:20px;font-weight:800;margin-top:8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;box-shadow:0 1px 3px #152b4509}
+.kicker{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.value{font-size:21px;font-weight:800;margin-top:9px;overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
 .section{background:#fff;border:1px solid var(--line);border-radius:10px;margin:14px 0;overflow:hidden}
 .section h2{font-size:16px;margin:0;padding:15px 17px;border-bottom:1px solid var(--line)}
 .section-body{padding:16px}
-table{border-collapse:collapse;width:100%;font-size:12px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid #edf0f4}
+.pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#e8f7ee;color:var(--green);font-size:11px;font-weight:800;text-transform:capitalize}
+.pill.warn{background:#fff4e5;color:#9a5700}
+.pill.neutral{background:#edf1f6;color:#475467}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:580px;font-size:12px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #edf0f4}
 th{background:#f7f9fc;color:#475467;font-size:11px;text-transform:uppercase}
-.empty{padding:18px;color:var(--muted);text-align:center}
-@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.plans-grid{grid-template-columns:1fr}}
+.empty{padding:18px;color:var(--muted);font-size:12px;text-align:center}
+.footer{color:#98a2b3;text-align:center;font-size:11px;padding:20px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plans-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">✚ ACD BITTU LAB &amp; HOSPITAL CLOUD</div>
-  <button id="backBtn" type="button">← Back to Console</button>
+  <div class="brand">✚ ACD BITTU LAB CLOUD</div>
+  <button id="backBtn" type="button">← Back to LIMS Console</button>
 </header>
 
 <main class="wrap">
   <div class="heading">
     <div>
-      <h1>3-in-1 Hospital &amp; Lab SaaS Subscription Plans</h1>
-      <div class="sub">Activate Lab Only, Hospital Only, or Complete All-in-One Hospital + Lab License.</div>
+      <h1>3-in-1 Hospital &amp; Lab SaaS Plans &amp; Billing</h1>
+      <div class="sub">Choose the plan that matches your laboratory's size and required features.</div>
     </div>
     <button class="btn secondary" id="refreshBtn" type="button">↻ Refresh</button>
   </div>
 
-  <div id="notice" class="notice">Checking account session…</div>
+  <div id="notice" class="notice">Checking your secure account session…</div>
 
   <div class="grid">
-    <div class="card"><div class="kicker">Current Plan</div><div class="value" id="planValue">—</div></div>
-    <div class="card"><div class="kicker">Status</div><div class="value" id="statusValue">—</div></div>
-    <div class="card"><div class="kicker">Valid Until</div><div class="value" id="expiryValue">—</div></div>
-    <div class="card"><div class="kicker">Active Branches</div><div class="value" id="labsValue">1</div></div>
+    <div class="card">
+      <div class="kicker">Current Plan</div>
+      <div class="value" id="planValue">—</div>
+      <div class="small" id="planHint">Loading plan details</div>
+    </div>
+    <div class="card">
+      <div class="kicker">Subscription Status</div>
+      <div class="value" id="statusValue">—</div>
+      <div class="small" id="statusHint">Current account status</div>
+    </div>
+    <div class="card">
+      <div class="kicker">Valid Until</div>
+      <div class="value" id="expiryValue">—</div>
+      <div class="small" id="expiryHint">Subscription expiry date</div>
+    </div>
+    <div class="card">
+      <div class="kicker">Active Centers</div>
+      <div class="value" id="labsValue">—</div>
+      <div class="small">Laboratories linked to this owner</div>
+    </div>
   </div>
 
+  <!-- 3 MARKET-ALIGNED FEATURE TIERS -->
   <section class="section">
-    <h2>Choose Your Software License Mode</h2>
+    <h2>Choose Your Laboratory Plan (Pay Only for the Features You Need)</h2>
     <div class="section-body">
       <div class="plans-grid">
+        <!-- Tier 1: Standard -->
         <div class="plan-card">
           <div>
-            <span class="plan-badge">MODE 1 • PATHOLOGY LABS</span>
-            <h3 class="plan-title">Plan 1: Lab Only (LIMS)</h3>
+            <span class="plan-badge">FOR SOLO &amp; SMALL LABS</span>
+            <h3 class="plan-title">Tier 1: Lab Only / Standard Lab</h3>
             <div class="plan-price" id="p1Setup">₹10,000 <small style="font-size:12px;font-weight:500">/ 1st Year</small></div>
-            <div class="plan-renew" id="p1Renew">Renewal: ₹2,000 / year</div>
+            <div class="plan-renew" id="p1Renew">Annual Renewal: ₹2,000 / year</div>
             <ul class="plan-features">
-              <li>✓ Fast Patient Entry + Auto-Calc (CBC, Widal, LFT, KFT)</li>
-              <li>✓ Editable Rate List &amp; Auto-Billing</li>
-              <li>✓ Custom A4 Report &amp; Letterhead Print + QR</li>
-              <li>✓ Direct WhatsApp Report + Offline Auto-Sync</li>
+              <li>✓ Fast Patient Entry &amp; Auto-Calculation (CBC, LFT, KFT, Widal)</li>
+              <li>✓ Editable Test Rate List &amp; Auto-Billing</li>
+              <li>✓ Custom A4 Print &amp; Pre-Printed Letterhead Setup</li>
+              <li>✓ QR Code Online Verification &amp; Direct WhatsApp PDF</li>
+              <li>✓ Hybrid Offline Mode + Cloud Auto-Sync</li>
             </ul>
           </div>
-          <button class="btn" type="button" data-select-plan="lab_only">Activate Lab Only Plan →</button>
+          <button class="btn" type="button" data-select-plan="standard">Activate Standard Plan →</button>
         </div>
 
-        <div class="plan-card">
-          <div>
-            <span class="plan-badge" style="background:#dcfce7;color:#15803d">MODE 2 • CLINICS &amp; HOSPITALS</span>
-            <h3 class="plan-title">Plan 2: Hospital / Clinic Only</h3>
-            <div class="plan-price" id="p2Setup">₹18,000 <small style="font-size:12px;font-weight:500">/ 1st Year</small></div>
-            <div class="plan-renew" id="p2Renew">Renewal: ₹4,000 / year</div>
-            <ul class="plan-features">
-              <li>✓ OPD Desk, Token &amp; Doctor Prescription A4 Print</li>
-              <li>✓ Surgery, OT &amp; Normal Delivery Margin Register</li>
-              <li>✓ IPD Ward &amp; Bed Management + Discharge Summary</li>
-              <li>✓ CP Commission Ledger, Expenses &amp; Shift Cash Lock</li>
-            </ul>
-          </div>
-          <button class="btn green" type="button" data-select-plan="hospital_only">Activate Hospital Plan →</button>
-        </div>
-
+        <!-- Tier 2: Advanced NABL -->
         <div class="plan-card popular">
           <div>
-            <span class="plan-badge" style="background:#0866df;color:#fff">MODE 3 • BEST VALUE ALL-IN-ONE</span>
-            <h3 class="plan-title">Plan 3: Full Hospital + Lab Cloud</h3>
-            <div class="plan-price" id="p3Setup">₹25,000 <small style="font-size:12px;font-weight:500">/ 1st Year</small></div>
-            <div class="plan-renew" id="p3Renew">Renewal: ₹6,000 / year</div>
+            <span class="plan-badge" style="background:#0866df;color:#fff">MOST POPULAR • DIAGNOSTIC CENTERS</span>
+            <h3 class="plan-title">Tier 2: Hospital / Clinic + NABL Center</h3>
+            <div class="plan-price" id="p2Setup">₹18,000 <small style="font-size:12px;font-weight:500">/ 1st Year</small></div>
+            <div class="plan-renew" id="p2Renew">Annual Renewal: ₹4,000 / year</div>
             <ul class="plan-features">
-              <li>✓ <strong>Everything in Hospital + Pathology Lab</strong></li>
-              <li>✓ Unified UHID (One Patient = OPD + Lab + Surgery)</li>
-              <li>✓ Complete Live Hisab (Galla Cash vs Bank/UPI Profit)</li>
-              <li>✓ Multi-Branch, Staff Anti-Theft Log &amp; Stock Inventory</li>
+              <li>✓ <strong>Everything in Standard Lab</strong></li>
+              <li>✓ Barcode Sample &amp; TAT Processing Tracker</li>
+              <li>✓ Full Accounts, Due Ledger &amp; Expense Register</li>
+              <li>✓ Doctor Referral &amp; B2B Commission Calculator</li>
+              <li>✓ Reagent &amp; Kit Stock Inventory + Expiry Alerts</li>
+              <li>✓ NABL MD Pathologist Verify &amp; Report Lock</li>
             </ul>
           </div>
-          <button class="btn purple" type="button" data-select-plan="hospital_lab_all">Activate Full All-in-One Plan →</button>
+          <button class="btn" type="button" data-select-plan="advanced">Activate Advanced Plan →</button>
+        </div>
+
+        <!-- Tier 3: Full Hospital + Lab Enterprise -->
+        <div class="plan-card">
+          <div>
+            <span class="plan-badge" style="background:#f3e8ff;color:#6b21a8">FOR CHAINS &amp; HOSPITAL LABS</span>
+            <h3 class="plan-title">Tier 3: Full Hospital + Lab Enterprise</h3>
+            <div class="plan-price" id="p3Setup">₹30,000 <small style="font-size:12px;font-weight:500">/ 1st Year</small></div>
+            <div class="plan-renew" id="p3Renew">Annual Renewal: ₹7,000 / year</div>
+            <ul class="plan-features">
+              <li>✓ <strong>Everything in Advanced NABL Center</strong></li>
+              <li>✓ Multi-Branch / Collection Center Management</li>
+              <li>✓ Multi-User Staff Logins (Technician, Reception, Pathologist)</li>
+              <li>✓ Priority Support &amp; Custom Print Templates</li>
+              <li>✓ Centralized Multi-Lab Owner Analytics</li>
+            </ul>
+          </div>
+          <button class="btn purple" type="button" data-select-plan="enterprise">Activate Enterprise Plan →</button>
         </div>
       </div>
+      <div class="small">Note: Custom enterprise packages can also be configured directly by the Super Admin after payment.</div>
     </div>
   </section>
 
   <section class="section">
     <h2>Payment History</h2>
-    <table>
-      <thead><tr><th>Date</th><th>Plan / Type</th><th>Amount</th><th>Status</th><th>Payment ID</th></tr></thead>
-      <tbody id="paymentsBody"><tr><td colspan="5" class="empty">Loading payments…</td></tr></tbody>
-    </table>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Payment Type</th><th>Amount</th><th>Status</th><th>Payment ID</th></tr>
+        </thead>
+        <tbody id="paymentsBody"><tr><td colspan="5" class="empty">Loading payment history…</td></tr></tbody>
+      </table>
+    </div>
   </section>
+
+  <section class="section">
+    <h2>Invoices &amp; Receipts</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Invoice Number</th><th>Date</th><th>Type</th><th>Amount</th><th>Document</th></tr>
+        </thead>
+        <tbody id="invoicesBody"><tr><td colspan="5" class="empty">Loading invoices…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footer">ACD BITTU LAB CLOUD · Secure Razorpay Subscription Management</div>
 </main>
 
 <script>
@@ -143,67 +191,198 @@ const SUPABASE_ANON_KEY = "sb_publishable_n6jRvVDjw2kOF7CS46omqQ_6qGkdR-q";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 
+const fmtDate = v => {
+  if (!v) return "—";
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+};
+const money = v => {
+  if (v === null || v === undefined || v === "") return "—";
+  const n = Number(v);
+  return Number.isFinite(n) ? "₹" + (n / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 }) : String(v);
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
 function setNotice(msg, type = "info") {
   $("notice").textContent = msg;
   $("notice").className = "notice" + (type === "error" ? " error" : type === "success" ? " success" : "");
 }
 
+function loadConfiguredTiers() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("acd_subscription_tiers") || "null");
+    if (raw) return raw;
+  } catch (e) {}
+  return {
+    standard: { setup_paise: 1000000, renew_paise: 200000 },
+    advanced: { setup_paise: 1800000, renew_paise: 400000 },
+    enterprise: { setup_paise: 3000000, renew_paise: 700000 }
+  };
+}
+
+function renderTierPrices() {
+  const tiers = loadConfiguredTiers();
+  $("p1Setup").innerHTML = `₹${(tiers.standard.setup_paise / 100).toLocaleString("en-IN")} <small style="font-size:12px;font-weight:500">/ 1st Year</small>`;
+  $("p1Renew").textContent = `Annual Renewal: ₹${(tiers.standard.renew_paise / 100).toLocaleString("en-IN")} / year`;
+  $("p2Setup").innerHTML = `₹${(tiers.advanced.setup_paise / 100).toLocaleString("en-IN")} <small style="font-size:12px;font-weight:500">/ 1st Year</small>`;
+  $("p2Renew").textContent = `Annual Renewal: ₹${(tiers.advanced.renew_paise / 100).toLocaleString("en-IN")} / year`;
+  $("p3Setup").innerHTML = `₹${(tiers.enterprise.setup_paise / 100).toLocaleString("en-IN")} <small style="font-size:12px;font-weight:500">/ 1st Year</small>`;
+  $("p3Renew").textContent = `Annual Renewal: ₹${(tiers.enterprise.renew_paise / 100).toLocaleString("en-IN")} / year`;
+}
+
+function render(raw) {
+  const data = Array.isArray(raw) ? (raw[0] || {}) : (raw || {});
+  const owner = data.subscription || data.owner_subscription || data;
+  const status = String(owner.status || data.subscription_status || "trial").toLowerCase();
+  const isTrial = status === "trial";
+  const expiry = isTrial ? (data.trial_ends_at || owner.trial_ends_at) : (owner.current_period_end || data.current_period_end);
+
+  $("planValue").textContent = owner.plan_name || (isTrial ? "3-Day Free Trial" : "Standard Lab");
+  $("planHint").textContent = isTrial ? "Temporary trial access" : "Active subscription tier";
+  $("statusValue").innerHTML = `<span class="pill ${status === "expired" ? "warn" : isTrial ? "neutral" : ""}">${esc(status)}</span>`;
+  $("expiryValue").textContent = fmtDate(expiry);
+  $("labsValue").textContent = data.active_centers ?? "1";
+
+  const payments = Array.isArray(data.payments) ? data.payments : [];
+  $("paymentsBody").innerHTML = payments.length
+    ? payments.map(p => `<tr><td>${esc(fmtDate(p.created_at))}</td><td>${esc(p.billing_type || "Subscription")}</td><td>${esc(money(p.amount_paise ?? p.amount))}</td><td>${esc(p.payment_status || p.status)}</td><td>${esc(p.gateway_payment_id || p.id)}</td></tr>`).join("")
+    : '<tr><td colspan="5" class="empty">No payment records found.</td></tr>';
+
+  const invoices = Array.isArray(data.invoices) ? data.invoices : [];
+  $("invoicesBody").innerHTML = invoices.length
+    ? invoices.map(i => `<tr><td>${esc(i.invoice_number)}</td><td>${esc(fmtDate(i.invoice_date || i.created_at))}</td><td>${esc(i.billing_type)}</td><td>${esc(money(i.amount_paise ?? i.amount))}</td><td><button class="btn" data-invoice-id="${esc(i.id)}">Download PDF</button></td></tr>`).join("")
+    : '<tr><td colspan="5" class="empty">No invoice records found.</td></tr>';
+
+  $("invoicesBody").querySelectorAll("[data-invoice-id]").forEach(btn => {
+    btn.onclick = () => downloadInvoice(btn.dataset.invoiceId, btn);
+  });
+}
+
 async function load() {
+  renderTierPrices();
+  $("refreshBtn").disabled = true;
+  setNotice("Loading subscription details from Supabase…");
   try {
     const { data: { session } } = await db.auth.getSession();
     if (!session) { location.replace("index.html"); return; }
     const { data, error } = await db.rpc("acd_owner_billing_overview");
     if (error) throw error;
-    const raw = Array.isArray(data) ? (data[0] || {}) : (data || {});
-    const owner = raw.subscription || raw;
-    $("planValue").textContent = owner.plan_name || "All-in-One Trial";
-    $("statusValue").textContent = String(owner.status || "active").toUpperCase();
-    $("expiryValue").textContent = (owner.current_period_end || owner.trial_ends_at || "—").slice(0, 10);
-    $("labsValue").textContent = raw.active_centers || "1";
+    render(data);
+    setNotice("Subscription & billing details loaded.", "success");
+  } catch (e) {
+    setNotice("Notice: " + e.message, "error");
+  } finally {
+    $("refreshBtn").disabled = false;
+  }
+}
 
-    const payments = Array.isArray(raw.payments) ? raw.payments : [];
-    $("paymentsBody").innerHTML = payments.length
-      ? payments.map(p => `<tr><td>${(p.created_at || "").slice(0, 10)}</td><td>${p.billing_type || "License"}</td><td>₹${((p.amount_paise || 0) / 100).toLocaleString("en-IN")}</td><td>${p.payment_status || "Paid"}</td><td>${p.gateway_payment_id || p.id}</td></tr>`).join("")
-      : '<tr><td colspan="5" class="empty">No payment records yet.</td></tr>';
-    setNotice("Subscription overview ready.", "success");
-  } catch (e) { setNotice("Notice: " + e.message, "error"); }
+async function startPlanCheckout(planKey, btn) {
+  btn.disabled = true;
+  const orig = btn.textContent;
+  btn.textContent = "Preparing Razorpay…";
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) throw new Error("Please sign in again.");
+
+    const response = await fetch(SUPABASE_URL + "/functions/v1/razorpay-create-order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + session.access_token
+      },
+      body: JSON.stringify({ plan_tier: planKey })
+    });
+
+    const order = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(order.error || "Could not create payment order.");
+
+    if (!window.Razorpay) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://checkout.razorpay.com/v1/checkout.js";
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Razorpay failed to load."));
+        document.head.appendChild(s);
+      });
+    }
+
+    const checkout = new Razorpay({
+      key: order.key_id,
+      amount: order.amount,
+      currency: order.currency || "INR",
+      name: "ACD BITTU LAB CLOUD",
+      description: `Plan Activation — ${planKey.toUpperCase()}`,
+      order_id: order.order_id,
+      prefill: { email: session.user.email || "" },
+      theme: { color: "#0866df" },
+      handler: async function (r) {
+        try {
+          const verify = await fetch(SUPABASE_URL + "/functions/v1/razorpay-verify-payment", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": "Bearer " + session.access_token
+            },
+            body: JSON.stringify({
+              razorpay_order_id: r.razorpay_order_id,
+              razorpay_payment_id: r.razorpay_payment_id,
+              razorpay_signature: r.razorpay_signature,
+              plan_tier: planKey
+            })
+          });
+          const result = await verify.json().catch(() => ({}));
+          if (!verify.ok || (result.ok !== true && result.success !== true)) {
+            throw new Error(result.error || "Payment verification failed.");
+          }
+          setNotice("Payment verified! Plan activated successfully.", "success");
+          await load();
+        } catch (err) {
+          setNotice("Verification notice: " + err.message, "error");
+        }
+      }
+    });
+    checkout.open();
+  } catch (e) {
+    setNotice(e.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
 }
 
 document.querySelectorAll("[data-select-plan]").forEach(btn => {
-  btn.onclick = async () => {
-    const planTier = btn.dataset.selectPlan;
-    btn.disabled = true;
-    try {
-      const { data: { session } } = await db.auth.getSession();
-      const res = await fetch(SUPABASE_URL + "/functions/v1/razorpay-create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + session.access_token },
-        body: JSON.stringify({ plan_tier: planTier })
-      });
-      const order = await res.json();
-      if (!res.ok) throw new Error(order.error || "Order failed");
-      if (!window.Razorpay) await new Promise((ok, no) => {
-        const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s);
-      });
-      new Razorpay({
-        key: order.key_id, amount: order.amount, currency: "INR",
-        name: "ACD BITTU LAB & HOSPITAL CLOUD",
-        description: "License: " + planTier.toUpperCase(),
-        order_id: order.order_id,
-        handler: async r => {
-          await fetch(SUPABASE_URL + "/functions/v1/razorpay-verify-payment", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + session.access_token },
-            body: JSON.stringify({ ...r, plan_tier: planTier })
-          });
-          setNotice("Payment verified & license activated!", "success");
-          await load();
-        }
-      }).open();
-    } catch (e) { setNotice(e.message, "error"); }
-    finally { btn.disabled = false; }
-  };
+  btn.onclick = () => startPlanCheckout(btn.dataset.selectPlan, btn);
 });
+
+async function downloadInvoice(invoiceId, button) {
+  if (button) button.disabled = true;
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    const response = await fetch(SUPABASE_URL + "/functions/v1/acd-invoice-pdf", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + session.access_token
+      },
+      body: JSON.stringify({ invoice_id: invoiceId })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.download_url) throw new Error(result.error || "PDF generation failed.");
+    const link = document.createElement("a");
+    link.href = result.download_url;
+    link.download = (result.invoice_number || "invoice") + ".pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } catch (e) {
+    setNotice("Download failed: " + e.message, "error");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
 
 $("backBtn").onclick = () => location.href = "dashboard.html";
 $("refreshBtn").onclick = load;
