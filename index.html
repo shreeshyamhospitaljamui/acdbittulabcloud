@@ -131,15 +131,28 @@ $("pwaInstallBtn")?.addEventListener("click",async()=>{
   }
 });
 
-(function checkOfflineResume(){
-  if(navigator.onLine)return;
+async function autoResumeToDashboardIfLoggedIn(){
+  const params=new URLSearchParams(location.search);
+  if(params.get("acd_recovery")==="1"||params.get("logged_out")==="1")return;
   try{
     const snap=JSON.parse(localStorage.getItem("acd_offline_session_snapshot")||"null");
     if(snap&&snap.userId&&snap.deviceId===deviceId()){
-      location.replace("dashboard.html");
+      if(!navigator.onLine){
+        location.replace("dashboard.html");
+        return;
+      }
+      const {data:{session}}=await db.auth.getSession();
+      if(session&&session.user&&session.user.id===snap.userId){
+        sessionStorage.setItem("acd_role",snap.role||"lab_admin");
+        if(snap.labId)sessionStorage.setItem("acd_lab_id",snap.labId);
+        location.replace("dashboard.html");
+        return;
+      }
     }
   }catch(e){}
-})();
+}
+autoResumeToDashboardIfLoggedIn();
+window.addEventListener("pageshow",e=>{if(e.persisted)autoResumeToDashboardIfLoggedIn();});
 
 (async function loadLoginFest(){
   try{

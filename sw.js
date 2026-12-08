@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "acd-bittu-lab-offline-v20";
+const CACHE_NAME = "acd-bittu-lab-offline-v22";
 
 const CORE_ASSETS = [
   "./",
