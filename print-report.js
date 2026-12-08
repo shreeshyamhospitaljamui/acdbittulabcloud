@@ -468,40 +468,18 @@
 
     const getMaxBodyHeight = pageEl => pageEl.querySelector(".acd-a4-body").clientHeight || 620;
 
-    validGroups.forEach(group => {
+  validGroups.forEach(group => {
       const tbody = currentPage.querySelector("tbody");
-      const groupHtml = buildTestGroupRowsHTML(group, design);
-      const beforeHtml = tbody.innerHTML;
-      tbody.insertAdjacentHTML("beforeend", groupHtml);
-
-      if (currentPage.querySelector(".acd-report-table").offsetHeight > getMaxBodyHeight(currentPage) && beforeHtml.trim() !== "") {
-        tbody.innerHTML = beforeHtml;
-        currentPage = createPageShell(report, design, pages.length + 1);
-        currentPage.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, pages.length + 1, pages.length + 1, isVerified);
-        container.appendChild(currentPage);
-        pages.push(currentPage);
-        currentPage.querySelector("tbody").insertAdjacentHTML("beforeend", groupHtml);
-      }
-
-      while (currentPage.querySelector(".acd-report-table").offsetHeight > getMaxBodyHeight(currentPage)) {
-        const activeTbody = currentPage.querySelector("tbody");
-        if (activeTbody.querySelectorAll("tr").length <= 2) break;
-        const overflowRows = [];
-        while (currentPage.querySelector(".acd-report-table").offsetHeight > getMaxBodyHeight(currentPage) && activeTbody.querySelectorAll("tr").length > 2) {
-          const lastTr = activeTbody.lastElementChild;
-          overflowRows.unshift(lastTr.outerHTML);
-          lastTr.remove();
-        }
-        if (!overflowRows.length) break;
-        currentPage = createPageShell(report, design, pages.length + 1);
-        currentPage.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, pages.length + 1, pages.length + 1, isVerified);
-        container.appendChild(currentPage);
-        pages.push(currentPage);
-        const colSpan = 2 + (design.showUnit ? 1 : 0) + (design.showRef ? 1 : 0) + (design.showStatus ? 1 : 0);
-        currentPage.querySelector("tbody").innerHTML =
-          `<tr class="acd-test-group-header"><td colspan="${colSpan}">${esc(fullTestName(group.test_name))} (Contd.)</td></tr>` + overflowRows.join("");
-      }
+      tbody.insertAdjacentHTML("beforeend", buildTestGroupRowsHTML(group, design));
     });
+    const tableEl = currentPage.querySelector(".acd-report-table");
+    const bodyBox = currentPage.querySelector(".acd-a4-body");
+    if (tableEl && bodyBox && tableEl.offsetHeight > bodyBox.clientHeight && bodyBox.clientHeight > 0) {
+      const fitScale = Math.max(0.62, (bodyBox.clientHeight - 6) / tableEl.offsetHeight);
+      tableEl.style.transformOrigin = "top left";
+      tableEl.style.transform = `scale(${fitScale.toFixed(3)})`;
+      tableEl.style.width = `${(100 / fitScale).toFixed(2)}%`;
+    }
 
     const totalPages = pages.length;
     pages.forEach((pg, idx) => {
