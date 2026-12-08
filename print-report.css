@@ -505,4 +505,6 @@ break-after: page;
 page-break-after: auto;
 break-after: auto;
 }
+.acd-report-table tr { break-inside: avoid; page-break-inside: avoid; }
+.acd-a4-body { min-height: 0; }
 }
