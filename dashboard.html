@@ -2257,7 +2257,7 @@ const BUILTIN_WIDAL_PARAMS = [
 function renderRows() {
   const body = $("testRows");
   if (!flatRows.length) {
-    body.innerHTML = '<tr><td class="empty" colspan="6">ऊपर से CBC, Widal, Malaria, Typhoid, LFT, KFT आदि टेस्ट चुनें — रेट अपने-आप जुड़ जाएगा।</td></tr>';
+    body.innerHTML = '<tr><td class="empty" colspan="7">ऊपर से CBC, Widal, Malaria, Typhoid, LFT, KFT आदि टेस्ट चुनें — रेट अपने-आप जुड़ जाएगा।</td></tr>';
     return;
   }
 
@@ -5346,7 +5346,6 @@ const FEATURE_MENU_MAP = {
   "Saved Reports": "saved_reports",
   "Test Catalogue": "test_catalogue",
   "Sample Tracking": "sample_tracking",
-  "Sample Tracking": "sample_tracking",
   "Accounts & Expenses": "accounts_expenses",
   "Inventory & Stock": "inventory_stock",
   "Centers, Staff & Support": "multi_branch_staff"
@@ -6071,10 +6070,12 @@ $("saLoadGlobalHistoryBtn")?.addEventListener("click", loadSaGlobalHistory);
       e.preventDefault();
       focusables[idx + 1].focus();
     } else if (idx >= 0 && idx === focusables.length - 1) {
-      const primaryBtn = container.querySelector("button.btn.green, button.btn.teal, button.btn.purple, button.btn");
-      if (primaryBtn && !primaryBtn.disabled) {
+      // Do not auto-click action buttons on Enter unless explicitly inside a <form> with a submit control
+      const formEl = active.closest("form");
+      const submitBtn = formEl ? formEl.querySelector("button[type='submit'], button.btn.green") : null;
+      if (submitBtn && !submitBtn.disabled) {
         e.preventDefault();
-        primaryBtn.click();
+        submitBtn.click();
       }
     }
   });
