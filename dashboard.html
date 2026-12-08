@@ -9,8 +9,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<link rel="stylesheet" href="./print-report.css?v=6">
-<script src="./print-report.js?v=8"></script>
+<link rel="stylesheet" href="./print-report.css?v=9">
+<script src="./print-report.js?v=9"></script>
 
 <style>
 :root{
@@ -346,6 +346,25 @@ td input, td select { height: 32px !important; font-size: 13.5px !important; }
 .kpi-box .sub-kpi { font-size: 12.5px !important; margin-top: 4px !important; }
 .sa-tab { padding: 9px 14px !important; font-size: 13px !important; }
 
+
+html { scroll-behavior:smooth; }
+body { scroll-behavior:smooth; }
+.scroll-view, .table-wrap, .queue-list, #catalogueTestList { scroll-behavior:smooth; overscroll-behavior:contain; }
+.table-wrap { max-width:100%; overflow-x:auto; }
+/* Catalogue gets the full workspace; keep the live queue for patient-entry flow. */
+@media (min-width: 960px) {
+  .lims-body.catalogue-active #liveQueueRail { display:none !important; }
+  .lims-body.catalogue-active .workspace-stage { width:100%; flex:1 1 100%; min-width:0; }
+}
+.cmd-nav { min-width:0; flex:1 1 auto; }
+.cmd-bar { flex-wrap:wrap; }
+@media (min-width:960px) {
+  .cmd-brand { order:1; }
+  .cmd-right { order:2; margin-left:auto; }
+  .cmd-nav { order:3; flex:1 1 100%; width:100%; gap:2px; }
+  .nav-btn { padding:6px 8px; font-size:11.5px; }
+  .cmd-right { gap:5px; }
+}
 </style>
 </head>
 <body>
@@ -426,7 +445,7 @@ td input, td select { height: 32px !important; font-size: 13.5px !important; }
   </div>
 
   <!-- MAIN BODY: LEFT LIVE QUEUE + RIGHT FIXED STAGE -->
-  <div class="lims-body">
+  <div class="lims-body" id="limsBody">
 
     <!-- LEFT: TODAY'S LIVE PATIENT WORKLIST QUEUE -->
     <aside class="queue-rail" id="liveQueueRail">
@@ -4665,9 +4684,9 @@ async function init() {
   } catch (e) {}
 
   const cachedSnap = loadOfflineSessionSnapshot();
-  if ((!session || !navigator.onLine) && cachedSnap?.userId && cachedSnap?.deviceId === deviceId()) {
+  if (!navigator.onLine && cachedSnap?.userId && cachedSnap?.deviceId === deviceId()) {
     user = { id: cachedSnap.userId, email: cachedSnap.email || "Offline User" };
-    role = cachedSnap.role || "lab_admin";
+    role = (String(cachedSnap.email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL && cachedSnap.role === "super_admin") ? "super_admin" : "lab_admin";
     labs = cachedSnap.labs || [];
     $("account").textContent = cachedSnap.accountName || user.email;
     document.documentElement.classList.toggle("acd-is-super", role === "super_admin");
@@ -4715,7 +4734,7 @@ async function init() {
     .maybeSingle();
   if (pe) throw pe;
 
-  const isSuper = (profile?.platform_role === "super_admin" || String(user.email || "").toLowerCase() === SUPER_ADMIN_EMAIL);
+  const isSuper = String(user.email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL;
   role = isSuper ? "super_admin" : "lab_admin";
   $("account").textContent = profile?.full_name || user.email;
   document.documentElement.classList.toggle("acd-is-super", role === "super_admin");
@@ -5271,6 +5290,7 @@ document.addEventListener("click", closeAllDropdowns);
 
 function navigateToPage(page) {
   closeAllDropdowns();
+  $("limsBody")?.classList.toggle("catalogue-active", page === "Test Catalogue");
   if (page === "Subscription (Razorpay)") {
     location.href = "subscription.html";
     return;
