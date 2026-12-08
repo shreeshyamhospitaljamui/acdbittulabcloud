@@ -468,42 +468,18 @@
 
     const getMaxBodyHeight = pageEl => pageEl.querySelector(".acd-a4-body").clientHeight || 620;
 
-  validGroups.forEach((group, gIdx) => {
-      let tbody = currentPage.querySelector("tbody");
-      const groupHtml = buildTestGroupRowsHTML(group, design);
-
-      if (gIdx > 0 && tbody.children.length > 0) {
-        currentPage = createPageShell(report, design, pages.length + 1);
-        currentPage.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, pages.length + 1, pages.length + 1, isVerified);
-        container.appendChild(currentPage);
-        pages.push(currentPage);
-        tbody = currentPage.querySelector("tbody");
-      }
-
-      tbody.insertAdjacentHTML("beforeend", groupHtml);
+  validGroups.forEach(group => {
+      const tbody = currentPage.querySelector("tbody");
+      tbody.insertAdjacentHTML("beforeend", buildTestGroupRowsHTML(group, design));
     });
     const tableEl = currentPage.querySelector(".acd-report-table");
     const bodyBox = currentPage.querySelector(".acd-a4-body");
     if (tableEl && bodyBox && tableEl.offsetHeight > bodyBox.clientHeight && bodyBox.clientHeight > 0) {
-      const fitScale = Math.max(0.62, (bodyBox.clientHeight - 6) / tableEl.offsetHeight);
+      const fitScale = Math.max(0.58, (bodyBox.clientHeight - 8) / tableEl.offsetHeight);
       tableEl.style.transformOrigin = "top left";
       tableEl.style.transform = `scale(${fitScale.toFixed(3)})`;
       tableEl.style.width = `${(100 / fitScale).toFixed(2)}%`;
     }
-
-    const totalPages = pages.length;
-    pages.forEach((pg, idx) => {
-      pg.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, idx + 1, totalPages, isVerified);
-    });
-
-    const qrUrl = await resolveQrVerificationUrl(report, currentLabId);
-    pages.forEach(pg => {
-      if (design.showQr) renderQrInto(pg.querySelector("[data-acd-qr]"), qrUrl);
-      renderBarcodeInto(pg.querySelector("[data-acd-barcode]"), patientId(report));
-    });
-
-    return { pages, qrUrl };
-  }
 
   async function generateReportPdfBlob(report, currentLabId, labObj) {
     const design = loadReportDesign(currentLabId, labObj);
