@@ -51,7 +51,7 @@ html,body{margin:0;padding:0;font-family:Inter,Arial,Helvetica,sans-serif;backgr
   html,body{min-height:100vh;height:auto;overflow-x:hidden;overflow-y:auto}
   .lims-shell{min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
   .lims-body{flex:1;display:flex;align-items:flex-start;overflow:visible}
-  .queue-rail{width:280px;flex:0 0 280px;max-height:calc(100vh - 115px);position:sticky;top:105px;display:flex;flex-direction:column;overflow:hidden}
+  .queue-rail{width:255px;flex:0 0 255px;max-height:calc(100vh - 96px);position:sticky;top:54px;display:flex;flex-direction:column;overflow:hidden}
   .queue-list{flex:1;min-height:0;overflow-y:auto}
   .workspace-stage{flex:1;min-width:0;display:flex;flex-direction:column;overflow:visible}
   #entryPage:not(.hidden){display:flex !important;flex-direction:column;overflow:visible}
@@ -71,7 +71,9 @@ html,body{margin:0;padding:0;font-family:Inter,Arial,Helvetica,sans-serif;backgr
   position:sticky;
   top:0;
   min-height:52px;
-  flex:0 0 52px;
+  height:auto;
+  flex:0 0 auto;
+  flex-wrap:wrap;
   background:var(--navy);
   color:#f8fafc;
   display:flex;
@@ -264,6 +266,8 @@ tr.row-high-alert{background:#fff5f5 !important}
 tr.row-normal-alert{background:#f0fdf4 !important}
 html.acd-staff-locked [data-owner-only="true"]{display:none !important}
 
+.super-btn{display:none !important}
+html.acd-is-super .super-btn{display:inline-flex !important}
 html.acd-lab-admin .super-btn,
 html.acd-lab-admin #superAdminCenter{display:none !important}
 
@@ -272,18 +276,15 @@ html.acd-lab-admin #superAdminCenter{display:none !important}
    ========================================================================== */
 html, body { font-size: 14.5px !important; line-height: 1.48 !important; }
 .cmd-bar {
-  height: auto !important;
-  flex: 0 0 auto !important;
-  min-height: 58px !important;
-  padding: 8px 14px !important;
-  gap: 8px !important;
-  flex-wrap: wrap !important;
+  min-height: 60px !important;
+  padding: 8px 16px !important;
+  gap: 10px !important;
   box-shadow: 0 4px 14px rgba(7, 23, 45, 0.22) !important;
 }
-.cmd-logo { width: 36px !important; height: 36px !important; font-size: 20px !important; border-radius: 10px !important; }
-.cmd-brand strong { font-size: 14.5px !important; letter-spacing: 0.3px !important; }
-.cmd-brand small { font-size: 11px !important; }
-.cmd-nav { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; flex: 1 1 100% !important; order: 3 !important; padding-top: 4px !important; border-top: 1px solid rgba(255,255,255,0.12) !important; }
+.cmd-logo { width: 38px !important; height: 38px !important; font-size: 21px !important; border-radius: 10px !important; }
+.cmd-brand strong { font-size: 15px !important; letter-spacing: 0.4px !important; }
+.cmd-brand small { font-size: 11.5px !important; }
+.cmd-nav { gap: 6px !important; }
 .nav-btn {
   height: 36px !important;
   padding: 0 13px !important;
@@ -400,7 +401,7 @@ td input, td select { height: 32px !important; font-size: 13.5px !important; }
         </div>
       </div>
 
-      <button class="nav-btn super-btn" data-page="Super Admin" hidden>👑 Super Admin Control</button>
+      <button class="nav-btn super-btn" data-page="Super Admin">👑 Super Admin Control</button>
     </nav>
 
     <div class="cmd-right">
@@ -4446,6 +4447,7 @@ async function init() {
     role = cachedSnap.role || "lab_admin";
     labs = cachedSnap.labs || [];
     $("account").textContent = cachedSnap.accountName || user.email;
+    document.documentElement.classList.toggle("acd-is-super", role === "super_admin");
     document.documentElement.classList.toggle("acd-lab-admin", role !== "super_admin");
     if (role === "super_admin") {
       $("nav").querySelector('[data-page="Super Admin"]')?.removeAttribute("hidden");
@@ -4493,7 +4495,8 @@ async function init() {
   const isSuper = (profile?.platform_role === "super_admin" || String(user.email || "").toLowerCase() === SUPER_ADMIN_EMAIL);
   role = isSuper ? "super_admin" : "lab_admin";
   $("account").textContent = profile?.full_name || user.email;
-  document.documentElement.classList.toggle("acd-lab-admin", role !== "super_admin");
+  document.documentElement.classList.toggle("acd-is-super", role === "super_admin");
+    document.documentElement.classList.toggle("acd-lab-admin", role !== "super_admin");
 
   if (role === "super_admin") {
     $("nav").querySelector('[data-page="Super Admin"]')?.removeAttribute("hidden");
@@ -5796,6 +5799,34 @@ async function loadSaGlobalHistory() {
   }
 }
 $("saLoadGlobalHistoryBtn")?.addEventListener("click", loadSaGlobalHistory);
+
+
+/* Universal Enter-Key Navigation Across Every Form & Section (Lab, OPD, Surgery, Catalogue, Expenses, CP, Print Setup) */
+(function setupUniversalEnterNavigation() {
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const active = document.activeElement;
+    if (!active || !["INPUT", "SELECT"].includes(active.tagName)) return;
+    if (active.dataset.result !== undefined) return; // Lab result inputs handle their own Enter flow
+    if (active.id === "testSearch") return; // Test search handles its own Enter addTest()
+
+    const container = active.closest(".panel, .fields, form, section");
+    if (!container) return;
+    const focusables = [...container.querySelectorAll("input:not([disabled]):not([type='hidden']), select:not([disabled])")]
+      .filter(el => el.offsetParent !== null);
+    const idx = focusables.indexOf(active);
+    if (idx >= 0 && idx < focusables.length - 1) {
+      e.preventDefault();
+      focusables[idx + 1].focus();
+    } else if (idx >= 0 && idx === focusables.length - 1) {
+      const primaryBtn = container.querySelector("button.btn.green, button.btn.teal, button.btn.purple, button.btn");
+      if (primaryBtn && !primaryBtn.disabled) {
+        e.preventDefault();
+        primaryBtn.click();
+      }
+    }
+  });
+})();
 
 setupEnterFlow();
 init().catch(e => say("Setup notice: " + e.message));

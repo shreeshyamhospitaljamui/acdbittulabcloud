@@ -453,11 +453,11 @@
       .map(t => ({
         test_name: t.test_name,
         clinical_note: t.clinical_note || "",
-        rows: (t.rows || []).filter(r => String(r.result_value ?? "").trim() !== "")
+        rows: (t.rows || []).filter(r => String(r.result_value ?? "").trim() !== "" && r.include_in_print !== false)
       }))
       .filter(t => t.rows.length > 0);
 
-    if (!validGroups.length) return [];
+    if (!validGroups.length) return { pages: [], qrUrl: "" };
 
     const isVerified = report.is_verified !== false;
     const pages = [];
@@ -466,20 +466,56 @@
     container.appendChild(currentPage);
     pages.push(currentPage);
 
-    const getMaxBodyHeight = pageEl => pageEl.querySelector(".acd-a4-body").clientHeight || 620;
+    const getMaxBodyHeight = pageEl => pageEl.querySelector(".acd-a4-body").clientHeight || 640;
 
-  validGroups.forEach(group => {
-      const tbody = currentPage.querySelector("tbody");
-      tbody.insertAdjacentHTML("beforeend", buildTestGroupRowsHTML(group, design));
+    validGroups.forEach((group, gIdx) => {
+      let tbody = currentPage.querySelector("tbody");
+      const groupHtml = buildTestGroupRowsHTML(group, design);
+      const beforeHtml = tbody.innerHTML;
+      tbody.insertAdjacentHTML("beforeend", groupHtml);
+
+      // Move subsequent test groups to a new page if they don't fit on current page
+      if (gIdx > 0 && beforeHtml.trim() !== "" && currentPage.querySelector(".acd-report-table").offsetHeight > getMaxBodyHeight(currentPage)) {
+        tbody.innerHTML = beforeHtml;
+        currentPage = createPageShell(report, design, pages.length + 1);
+        currentPage.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, pages.length + 1, pages.length + 1, isVerified);
+        container.appendChild(currentPage);
+        pages.push(currentPage);
+        tbody = currentPage.querySelector("tbody");
+        tbody.insertAdjacentHTML("beforeend", groupHtml);
+      }
     });
-    const tableEl = currentPage.querySelector(".acd-report-table");
-    const bodyBox = currentPage.querySelector(".acd-a4-body");
-    if (tableEl && bodyBox && tableEl.offsetHeight > bodyBox.clientHeight && bodyBox.clientHeight > 0) {
-      const fitScale = Math.max(0.58, (bodyBox.clientHeight - 8) / tableEl.offsetHeight);
-      tableEl.style.transformOrigin = "top left";
-      tableEl.style.transform = `scale(${fitScale.toFixed(3)})`;
-      tableEl.style.width = `${(100 / fitScale).toFixed(2)}%`;
+
+    // Fit oversized single-group tables cleanly onto the page without losing any rows
+    pages.forEach(pg => {
+      const tableEl = pg.querySelector(".acd-report-table");
+      const bodyBox = pg.querySelector(".acd-a4-body");
+      if (tableEl && bodyBox && bodyBox.clientHeight > 0 && tableEl.offsetHeight > bodyBox.clientHeight) {
+        const fitScale = Math.max(0.56, (bodyBox.clientHeight - 8) / tableEl.offsetHeight);
+        tableEl.style.transformOrigin = "top left";
+        tableEl.style.transform = `scale(${fitScale.toFixed(3)})`;
+        tableEl.style.width = `${(100 / fitScale).toFixed(2)}%`;
+      }
+    });
+
+    const totalPages = pages.length;
+    pages.forEach((pg, idx) => {
+      pg.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, idx + 1, totalPages, isVerified);
+    });
+
+    let qrUrl = "";
+    try {
+      qrUrl = await resolveQrVerificationUrl(report, currentLabId);
+    } catch (e) {
+      qrUrl = window.location.origin + "/verify.html";
     }
+    pages.forEach(pg => {
+      if (design.showQr) renderQrInto(pg.querySelector("[data-acd-qr]"), qrUrl);
+      renderBarcodeInto(pg.querySelector("[data-acd-barcode]"), patientId(report));
+    });
+
+    return { pages, qrUrl };
+  }
 
   async function generateReportPdfBlob(report, currentLabId, labObj) {
     const design = loadReportDesign(currentLabId, labObj);
