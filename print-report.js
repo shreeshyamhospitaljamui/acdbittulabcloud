@@ -491,7 +491,7 @@
       const tableEl = pg.querySelector(".acd-report-table");
       const bodyBox = pg.querySelector(".acd-a4-body");
       if (tableEl && bodyBox && bodyBox.clientHeight > 0 && tableEl.offsetHeight > bodyBox.clientHeight) {
-        const fitScale = Math.max(0.56, (bodyBox.clientHeight - 8) / tableEl.offsetHeight);
+        const fitScale = Math.min(1, Math.max(0.1, (bodyBox.clientHeight - 8) / tableEl.offsetHeight));
         tableEl.style.transformOrigin = "top left";
         tableEl.style.transform = `scale(${fitScale.toFixed(3)})`;
         tableEl.style.width = `${(100 / fitScale).toFixed(2)}%`;
@@ -674,7 +674,7 @@
     const design = loadReportDesign(currentLabId, labObj);
 
     const validGroups = (report.tests || [])
-      .map(t => ({ test_name: t.test_name, clinical_note: t.clinical_note || "", rows: (t.rows || []).filter(r => String(r.result_value ?? "").trim() !== "") }))
+      .map(t => ({ test_name: t.test_name, clinical_note: t.clinical_note || "", rows: (t.rows || []).filter(r => String(r.result_value ?? "").trim() !== "" && r.include_in_print !== false) }))
       .filter(t => t.rows.length > 0);
 
     if (!validGroups.length) {
@@ -703,7 +703,7 @@
     document.getElementById("acdPrintPageCount").textContent = `(${pages.length} A4 Page${pages.length > 1 ? "s" : ""})`;
     applyMobileViewportScale(viewport);
 
-    if (options.autoPrint) setTimeout(() => window.print(), 250);
+    if (options.autoPrint) requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   }
 
 
