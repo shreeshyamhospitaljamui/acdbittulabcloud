@@ -468,9 +468,19 @@
 
     const getMaxBodyHeight = pageEl => pageEl.querySelector(".acd-a4-body").clientHeight || 620;
 
-  validGroups.forEach(group => {
-      const tbody = currentPage.querySelector("tbody");
-      tbody.insertAdjacentHTML("beforeend", buildTestGroupRowsHTML(group, design));
+  validGroups.forEach((group, gIdx) => {
+      let tbody = currentPage.querySelector("tbody");
+      const groupHtml = buildTestGroupRowsHTML(group, design);
+
+      if (gIdx > 0 && tbody.children.length > 0) {
+        currentPage = createPageShell(report, design, pages.length + 1);
+        currentPage.querySelector(".acd-a4-footer-slot").innerHTML = buildFooterHTML(design, pages.length + 1, pages.length + 1, isVerified);
+        container.appendChild(currentPage);
+        pages.push(currentPage);
+        tbody = currentPage.querySelector("tbody");
+      }
+
+      tbody.insertAdjacentHTML("beforeend", groupHtml);
     });
     const tableEl = currentPage.querySelector(".acd-report-table");
     const bodyBox = currentPage.querySelector(".acd-a4-body");
