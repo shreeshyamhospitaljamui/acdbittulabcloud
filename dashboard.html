@@ -29,6 +29,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);font-size:13.5px}
 
+/* Live Animated Festival Ribbon */
 .fest-top-strip{
   color:#fff;padding:6px 14px;text-align:center;font-size:13px;font-weight:800;
   position:relative;overflow:hidden;display:none;letter-spacing:.3px;flex:0 0 auto;
@@ -45,6 +46,7 @@ html,body{margin:0;padding:0;font-family:Inter,Arial,Helvetica,sans-serif;backgr
 .fest-theme-gold{background:linear-gradient(90deg,#1e3a8a,#1d4ed8,#0284c7)}
 @keyframes festShine{0%{left:-120%}65%,100%{left:160%}}
 
+/* Fixed 100vh Desktop LIMS Shell — Zero Page Shake */
 @media(min-width:960px){
   html,body{min-height:100vh;height:auto;overflow-x:hidden;overflow-y:auto}
   .lims-shell{min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -252,6 +254,7 @@ td.empty{text-align:center;color:#94a3b8;font-style:italic;height:36px}
 .sa-tab{border:0;border-radius:6px;padding:8px 12px;background:#1e293b;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer}
 .sa-tab.active{background:#0866df;color:#fff}
 
+
 .kpi-box .sub-kpi{font-size:11px;color:#475569;margin-top:3px}
 .bed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:10px}
 .bed-card{border:1.5px solid #cbd5e1;border-radius:9px;padding:11px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
@@ -268,13 +271,26 @@ html.acd-is-super .super-btn{display:inline-flex !important}
 html.acd-lab-admin .super-btn,
 html.acd-lab-admin #superAdminCenter{display:none !important}
 
+/* ==========================================================================
+   PROFESSIONAL LARGE & CRISP ENTERPRISE UI (100% ZOOM — NO SMALL TEXT!)
+   ========================================================================== */
 html, body { font-size: 14.5px !important; line-height: 1.48 !important; }
-.cmd-bar { min-height: 60px !important; padding: 8px 16px !important; gap: 10px !important; box-shadow: 0 4px 14px rgba(7, 23, 45, 0.22) !important; }
+.cmd-bar {
+  min-height: 60px !important;
+  padding: 8px 16px !important;
+  gap: 10px !important;
+  box-shadow: 0 4px 14px rgba(7, 23, 45, 0.22) !important;
+}
 .cmd-logo { width: 38px !important; height: 38px !important; font-size: 21px !important; border-radius: 10px !important; }
 .cmd-brand strong { font-size: 15px !important; letter-spacing: 0.4px !important; }
 .cmd-brand small { font-size: 11.5px !important; }
 .cmd-nav { gap: 6px !important; }
-.nav-btn { height: 36px !important; padding: 0 13px !important; font-size: 13.5px !important; border-radius: 8px !important; }
+.nav-btn {
+  height: 36px !important;
+  padding: 0 13px !important;
+  font-size: 13.5px !important;
+  border-radius: 8px !important;
+}
 .nav-dd-menu { min-width: 265px !important; padding: 8px !important; }
 .nav-dd-item { padding: 10px 12px !important; font-size: 13.5px !important; }
 .cmd-right { gap: 8px !important; }
@@ -282,7 +298,12 @@ html, body { font-size: 14.5px !important; line-height: 1.48 !important; }
 .cmd-clock { font-size: 13.5px !important; }
 .cmd-user { font-size: 13px !important; max-width: 175px !important; }
 
-.sub-ribbon { min-height: 42px !important; padding: 7px 16px !important; gap: 12px !important; font-size: 13.5px !important; }
+.sub-ribbon {
+  min-height: 42px !important;
+  padding: 7px 16px !important;
+  gap: 12px !important;
+  font-size: 13.5px !important;
+}
 .sub-ribbon strong { font-size: 13.5px !important; }
 .sub-ribbon select { height: 34px !important; font-size: 13.5px !important; max-width: 280px !important; }
 
@@ -300,8 +321,18 @@ html, body { font-size: 14.5px !important; line-height: 1.48 !important; }
 .panel-body { padding: 12px 14px !important; }
 .fields { gap: 9px !important; }
 label { font-size: 12.5px !important; margin: 2px 0 4px !important; color: #334155 !important; }
-input, select, textarea { min-height: 36px !important; font-size: 14px !important; padding: 6px 10px !important; border-radius: 7px !important; }
-.btn { min-height: 35px !important; padding: 7px 14px !important; font-size: 13px !important; border-radius: 7px !important; }
+input, select, textarea {
+  min-height: 36px !important;
+  font-size: 14px !important;
+  padding: 6px 10px !important;
+  border-radius: 7px !important;
+}
+.btn {
+  min-height: 35px !important;
+  padding: 7px 14px !important;
+  font-size: 13px !important;
+  border-radius: 7px !important;
+}
 .results-head { padding: 10px 14px !important; }
 .results-title { font-size: 14.5px !important; }
 table { font-size: 13.5px !important; }
@@ -315,9 +346,12 @@ td input, td select { height: 32px !important; font-size: 13.5px !important; }
 .kpi-box .sub-kpi { font-size: 12.5px !important; margin-top: 4px !important; }
 .sa-tab { padding: 9px 14px !important; font-size: 13px !important; }
 
-html, body { scroll-behavior:smooth; }
+
+html { scroll-behavior:smooth; }
+body { scroll-behavior:smooth; }
 .scroll-view, .table-wrap, .queue-list, #catalogueTestList { scroll-behavior:smooth; overscroll-behavior:contain; }
 .table-wrap { max-width:100%; overflow-x:auto; }
+/* Catalogue gets the full workspace; keep the live queue for patient-entry flow. */
 @media (min-width: 960px) {
   .lims-body.catalogue-active #liveQueueRail { display:none !important; }
   .lims-body.catalogue-active .workspace-stage { width:100%; flex:1 1 100%; min-width:0; }
@@ -335,10 +369,13 @@ html, body { scroll-behavior:smooth; }
 </head>
 <body>
 <div class="lims-shell">
+
+  <!-- LIVE ANIMATED FESTIVAL SPARKLE BANNER (CONTROLLED BY SUPER ADMIN) -->
   <div id="dashFestBanner" class="fest-top-strip fest-theme-diwali">
     ✨ <span id="dashFestText"></span> ✨
   </div>
 
+  <!-- TOP COMMAND RIBBON WITH DROPDOWN MENUS -->
   <header class="cmd-bar">
     <div class="cmd-brand">
       <div class="cmd-logo">✚</div>
@@ -396,6 +433,7 @@ html, body { scroll-behavior:smooth; }
     </div>
   </header>
 
+  <!-- LABORATORY SELECTOR & ANNOUNCEMENT SUB-BAR -->
   <div class="sub-ribbon hidden" id="labChooser">
     <strong style="font-size:12px;color:#0f172a">Active Center:</strong>
     <select id="labSelect"><option value="">Loading laboratories…</option></select>
@@ -405,7 +443,10 @@ html, body { scroll-behavior:smooth; }
     <span id="labAnnouncementBanner" style="margin-left:auto;font-size:12px;color:#0866df;font-weight:700"></span>
   </div>
 
+  <!-- MAIN BODY: LEFT LIVE QUEUE + RIGHT FIXED STAGE -->
   <div class="lims-body" id="limsBody">
+
+    <!-- LEFT: TODAY'S LIVE PATIENT WORKLIST QUEUE -->
     <aside class="queue-rail" id="liveQueueRail">
       <div class="queue-head">
         <div class="queue-head-top">
@@ -419,12 +460,18 @@ html, body { scroll-behavior:smooth; }
       </div>
     </aside>
 
+    <!-- RIGHT: WORKSPACE STAGE -->
     <section class="workspace-stage" id="workspace">
-      <!-- LIVE HISAB -->
+
+      <!-- =========================================================
+           1. NEW PATIENT & RESULT ENTRY (COMPACT TOP, LARGE RESULT TABLE)
+           ========================================================= -->
+      
+      <!-- VIEW A: MASTER LIVE HISAB & SHIFT CASH HANDOVER -->
       <div id="liveHisabPage" class="scroll-view hidden">
         <section class="panel">
           <div class="panel-head">
-            <span>📊 A-to-Z Hospital &amp; Lab Live Hisab</span>
+            <span>📊 A-to-Z Hospital &amp; Lab Live Hisab (कितना आया • कहाँ खर्च हुआ • कैसे खर्च हुआ • कितना बचा)</span>
             <div class="actions">
               <input id="hisabFromDate" type="date" style="height:28px;width:138px">
               <input id="hisabToDate" type="date" style="height:28px;width:138px">
@@ -435,27 +482,27 @@ html, body { scroll-behavior:smooth; }
           <div class="panel-body">
             <div class="kpi-strip">
               <div class="kpi-box" style="border-left:4px solid #0f9d58">
-                <small>1. Total Income</small>
+                <small>1. Total Income (कुल आमदनी)</small>
                 <h2 id="hsTotalIncome" style="color:#0f9d58">₹0</h2>
                 <div class="sub-kpi" id="hsIncomeSplit">OPD: ₹0 • Lab: ₹0 • OT: ₹0</div>
               </div>
               <div class="kpi-box" style="border-left:4px solid #dc2626">
-                <small>2. Total Expense</small>
+                <small>2. Total Expense (कुल खर्च)</small>
                 <h2 id="hsTotalExpense" style="color:#dc2626">₹0</h2>
                 <div class="sub-kpi" id="hsExpenseSplit">Galla Cash: ₹0 • Bank/UPI: ₹0</div>
               </div>
               <div class="kpi-box" style="border-left:4px solid #d97706">
-                <small>3. CP Commission</small>
+                <small>3. CP Commission (सीपी पेआउट)</small>
                 <h2 id="hsCpPaid" style="color:#d97706">₹0</h2>
                 <div class="sub-kpi" id="hsCpPending">Pending CP Due: ₹0</div>
               </div>
               <div class="kpi-box" style="border-left:4px solid #0866df;background:#eff6ff">
-                <small>4. Net Profit</small>
+                <small>4. Net Profit / शुद्ध बचत</small>
                 <h2 id="hsNetProfit" style="color:#0866df">₹0</h2>
                 <div class="sub-kpi">Income − (Expense + CP Paid)</div>
               </div>
               <div class="kpi-box" style="border-left:4px solid #059669;background:#ecfdf5">
-                <small>5. Cash in Galla</small>
+                <small>5. Cash in Galla (गल्ले में नकद)</small>
                 <h2 id="hsCashInGalla" style="color:#059669">₹0</h2>
                 <div class="sub-kpi">Cash In − Cash Expense − Cash CP</div>
               </div>
@@ -470,7 +517,7 @@ html, body { scroll-behavior:smooth; }
 
         <div class="entry-cards" style="grid-template-columns:1.25fr 1fr">
           <section class="panel">
-            <div class="panel-head" style="color:#b45309;border-top-color:#f59e0b"><span>⏳ Pending Patient Dues</span></div>
+            <div class="panel-head" style="color:#b45309;border-top-color:#f59e0b"><span>⏳ Pending Patient Dues (OPD + Lab + Surgery बकाया वसूली)</span></div>
             <div class="panel-body">
               <div class="table-wrap" style="max-height:290px">
                 <table>
@@ -482,7 +529,7 @@ html, body { scroll-behavior:smooth; }
           </section>
 
           <section class="panel billing">
-            <div class="panel-head"><span>🔐 Shift Cash Handover &amp; Galla Lock</span></div>
+            <div class="panel-head"><span>🔐 Shift Cash Handover &amp; Galla Lock (ड्यूटी क्लोजिंग मिलान)</span></div>
             <div class="panel-body">
               <div class="fields">
                 <div class="field"><label>Shift Name</label>
@@ -490,7 +537,7 @@ html, body { scroll-behavior:smooth; }
                 </div>
                 <div class="field"><label>Opening Galla Cash (₹)</label><input id="shOpeningCash" type="number" value="0"></div>
                 <div class="field"><label>System Expected Galla Cash (₹)</label><input id="shExpectedCash" type="number" readonly style="font-weight:800;color:#059669"></div>
-                <div class="field"><label>Actual Counted Cash in Galla (₹) *</label><input id="shActualCash" type="number" placeholder="Counted cash"></div>
+                <div class="field"><label>Actual Counted Cash in Galla (₹) *</label><input id="shActualCash" type="number" placeholder="गल्ले में गिनकर लिखें"></div>
                 <div class="field"><label>Difference (Short / Excess)</label><input id="shDiffCash" readonly style="font-weight:800"></div>
                 <div class="field"><label>Handover Notes</label><input id="shNotes" placeholder="Staff name / remarks"></div>
                 <div class="field full"><button type="button" class="btn green" id="shSaveLockBtn" style="width:100%">🔒 Lock &amp; Save Shift Cash Handover</button></div>
@@ -506,7 +553,7 @@ html, body { scroll-behavior:smooth; }
         </div>
       </div>
 
-      <!-- OPD DESK -->
+      <!-- VIEW B: HOSPITAL OPD DESK & PRESCRIPTION PRINT -->
       <div id="opdDeskPage" class="scroll-view hidden">
         <div class="entry-cards" style="grid-template-columns:1.25fr 1fr">
           <section class="panel doctor">
@@ -535,6 +582,21 @@ html, body { scroll-behavior:smooth; }
                   </select>
                 </div>
                 <div class="field"><label>Vitals (BP / Pulse / Temp)</label><input id="opdVitals" placeholder="e.g. BP 120/80, P 78"></div>
+                <div class="field"><label>ABHA ID (14-Digit / Digital)</label><input id="opdAbhaId" placeholder="e.g. 12-3456-7890-1234"></div>
+                <div class="field"><label>Next Follow-Up Date</label><input id="opdFollowUpDate" type="date"></div>
+                <div class="field full">
+                  <label>Quick Rx Template (Auto-Fill Prescription)</label>
+                  <div class="addrow">
+                    <select id="opdRxTemplateSelect">
+                      <option value="">-- Select Rx Template --</option>
+                      <option value="fever">Viral Fever &amp; Bodyache</option>
+                      <option value="gastric">Acidity / Gastritis</option>
+                      <option value="uri">Cold, Cough &amp; Throat Infection</option>
+                      <option value="bp_dm">BP &amp; Sugar Follow-up</option>
+                    </select>
+                    <button type="button" class="btn light" id="opdApplyRxTplBtn">Apply Rx</button>
+                  </div>
+                </div>
                 <div class="field full"><label>Address</label><input id="opdAddress" placeholder="Village / Mohalla / City"></div>
                 <div class="field full"><label>Chief Complaints / Symptoms</label><input id="opdSymptoms" placeholder="Fever, cough, abdominal pain..."></div>
                 <div class="field full"><label>℞ Prescription, Medicines &amp; Advice</label><textarea id="opdRxNotes" rows="3" placeholder="Tab. Paracetamol 650mg BD x 3 days..."></textarea></div>
@@ -552,7 +614,7 @@ html, body { scroll-behavior:smooth; }
                 <div class="field due"><label>Due Amount (₹)</label><input id="opdDue" type="number" value="0" readonly></div>
                 <div class="field"><label>Payment Mode</label><select id="opdPayMode"><option>Cash</option><option>UPI</option><option>Card</option></select></div>
                 <div class="field"><label>CP / Referral Name (Optional)</label><input id="opdCpName" placeholder="ASHA / Agent / Doctor"></div>
-                <div class="field full"><label>CP Commission Amount (₹)</label><input id="opdCpComm" type="number" value="0"></div>
+                <div class="field full"><label>CP Commission Amount (₹) — Auto-adds to CP Ledger</label><input id="opdCpComm" type="number" value="0"></div>
               </div>
               <div class="actions" style="margin-top:12px">
                 <button type="button" class="btn green" id="opdSavePrintBtn">💾 Save &amp; Print OPD Slip</button>
@@ -580,7 +642,7 @@ html, body { scroll-behavior:smooth; }
         </section>
       </div>
 
-      <!-- SURGERY & IPD -->
+      <!-- VIEW C: SURGERY / OT / DELIVERY & IPD BED MANAGER -->
       <div id="surgeryIpdPage" class="scroll-view hidden">
         <div class="actions" style="margin-bottom:9px">
           <button type="button" class="btn teal" id="tabSurgRegBtn">🏥 Surgery, OT &amp; Delivery Register</button>
@@ -671,7 +733,7 @@ html, body { scroll-behavior:smooth; }
         </div>
       </div>
 
-      <!-- CP LEDGER -->
+      <!-- VIEW D: CP, DOCTOR & ASHA COMMISSION LEDGER -->
       <div id="cpLedgerPage" class="scroll-view hidden">
         <div class="kpi-strip">
           <div class="kpi-box"><small>Total Commission Earned</small><h2 id="cpTotalEarned">₹0</h2></div>
@@ -681,7 +743,7 @@ html, body { scroll-behavior:smooth; }
 
         <div class="entry-cards" style="grid-template-columns:1fr 1fr">
           <section class="panel doctor">
-            <div class="panel-head"><span>🤝 Record CP / Doctor Payout Voucher</span></div>
+            <div class="panel-head"><span>🤝 Record CP / Doctor Payout Voucher (कमीशन भुगतान)</span></div>
             <div class="panel-body">
               <div class="fields">
                 <div class="field"><label>CP / Doctor / ASHA Name *</label><input id="cpPayName" list="cpNameDatalist" placeholder="Select or type CP name"><datalist id="cpNameDatalist"></datalist></div>
@@ -723,11 +785,11 @@ html, body { scroll-behavior:smooth; }
         </section>
       </div>
 
-      <!-- AUDIT TRAIL -->
+      <!-- VIEW E: ANTI-THEFT AUDIT TRAIL -->
       <div id="auditLogPage" class="scroll-view hidden">
         <section class="panel">
           <div class="panel-head">
-            <span>🛡️ Anti-Theft Audit Trail</span>
+            <span>🛡️ Anti-Theft Audit Trail (Staff Actions, Blocked Deletes &amp; Shift Closings)</span>
             <button type="button" class="btn light" id="auditRefreshBtn">↻ Refresh</button>
           </div>
           <div class="panel-body">
@@ -741,9 +803,9 @@ html, body { scroll-behavior:smooth; }
         </section>
       </div>
 
-      <!-- NEW PATIENT & RESULT ENTRY -->
       <div id="entryPage">
         <div class="entry-cards">
+          <!-- Card 1: Patient Details (3 columns compact so vertical height stays small) -->
           <section class="panel">
             <div class="panel-head">
               <span>1. Patient Registration (Mobile First → Enter)</span>
@@ -766,7 +828,7 @@ html, body { scroll-behavior:smooth; }
                 </div>
                 <div class="field"><label>3. Patient Name *</label><input id="patient" placeholder="Full patient name"></div>
                 <div class="field">
-                  <label>Age</label>
+                  <label>Age (Auto-Range)</label>
                   <div style="display:flex;gap:4px">
                     <input id="age" type="number" min="0" placeholder="Age">
                     <select id="ageUnit" style="width:56px"><option>Y</option><option>M</option><option>D</option></select>
@@ -791,11 +853,17 @@ html, body { scroll-behavior:smooth; }
                 </div>
                 <div class="field"><label>Patient Address</label><input id="patientAddress" maxlength="300" placeholder="Village / City / Area"></div>
                 <div class="field"><label>Unified UHID</label><input id="labUhid" placeholder="Auto UHID"></div>
+                <div class="field"><label>ABHA ID (Optional)</label><input id="labAbhaId" placeholder="ABHA Number / Address"></div>
+                <div class="field full" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:6px 8px">
+                  <span style="font-size:11.5px;color:#334155"><strong>📈 Previous Reports / Trend:</strong> <span id="labPrevTrendSummary">Enter Mobile or UHID</span></span>
+                  <button type="button" class="btn light" id="labViewTrendBtn" style="padding:4px 9px;font-size:11px">History</button>
+                </div>
                 <div class="field"><label>Center / Lab</label><input id="labId" disabled></div>
               </div>
             </div>
           </section>
 
+          <!-- Card 2: Doctor & Test Rate Selector -->
           <section class="panel doctor">
             <div class="panel-head">
               <span>2. Referral &amp; Test Investigation</span>
@@ -815,12 +883,19 @@ html, body { scroll-behavior:smooth; }
                     <button class="btn" id="addTest" type="button">+ Add</button>
                   </div>
                 </div>
-                <div class="field full"><small id="selectedTestsLabel" style="color:#334155;font-weight:600;font-size:11px">Selected tests: none</small></div>
+                <div class="field full" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <small id="selectedTestsLabel" style="color:#334155;font-weight:600;font-size:11px">Selected tests: none</small>
+                  <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-size:11.5px;cursor:pointer">
+                    <input type="checkbox" id="labOutsourcedFlag" style="width:14px;height:14px">
+                    <span>Outsourced / B2B Test</span>
+                  </label>
+                </div>
                 <div class="field full"><div id="notice"></div></div>
               </div>
             </div>
           </section>
 
+          <!-- Card 3: Smart Auto-Billing -->
           <section class="panel billing">
             <div class="panel-head">
               <span>3. Billing &amp; Payment</span>
@@ -840,11 +915,16 @@ html, body { scroll-behavior:smooth; }
                   <label>CP Comm (₹)</label>
                   <input id="labCpComm" type="number" min="0" value="0" title="Auto-logs to CP Ledger if > 0">
                 </div>
+                <div class="field full">
+                  <label>GST / TPA / Insurance Ref (Optional)</label>
+                  <input id="labTpaRef" placeholder="e.g. TPA / GST / Ayushman">
+                </div>
               </div>
             </div>
           </section>
         </div>
 
+        <!-- Bottom Fixed Result Table -->
         <section class="panel results-panel">
           <div class="results-head">
             <span class="results-title" id="entryModeTitle">Investigation / Result Entry — Combined Report</span>
@@ -865,7 +945,7 @@ html, body { scroll-behavior:smooth; }
                   <th style="width:27%">Investigation / Parameter</th>
                   <th style="width:16%">Result Value</th>
                   <th style="width:12%">Unit</th>
-                  <th style="width:23%">Normal Range (Catalogue)</th>
+                  <th style="width:23%">Normal Range (Age/Sex)</th>
                   <th style="width:12%">Flag</th>
                   <th style="width:5%;text-align:center" title="Include in Print (R.P.)">R.P.</th>
                   <th style="width:5%"></th>
@@ -879,7 +959,9 @@ html, body { scroll-behavior:smooth; }
         </section>
       </div>
 
-      <!-- SAVED REPORTS -->
+      <!-- =========================================================
+           2. SAVED REPORTS ARCHIVE
+           ========================================================= -->
       <div id="savedReportsPage" class="scroll-view hidden">
         <section class="panel">
           <div class="panel-head"><span>▣ Saved Reports &amp; Verification Archive</span></div>
@@ -932,7 +1014,9 @@ html, body { scroll-behavior:smooth; }
         </section>
       </div>
 
-      <!-- CATALOGUE & RATES -->
+      <!-- =========================================================
+           3. TEST CATALOGUE & 100% EDITABLE RATE LIST
+           ========================================================= -->
       <div id="cataloguePage" class="scroll-view hidden">
         <div class="catalogue-layout">
           <aside class="catalogue-list">
@@ -969,7 +1053,7 @@ html, body { scroll-behavior:smooth; }
             </div>
 
             <div id="catClinicalNoteBox" class="hidden" style="margin-bottom:8px;background:#f8fafc;border:1px solid #dce3eb;border-radius:6px;padding:8px">
-              <label>Test Clinical Note / Interpretation</label>
+              <label>Test Clinical Note / Interpretation (A4 रिपोर्ट पर नीचे छपेगा)</label>
               <textarea id="catClinicalNoteInput" rows="2" placeholder="Optional clinical interpretation note..."></textarea>
             </div>
 
@@ -994,7 +1078,9 @@ html, body { scroll-behavior:smooth; }
         </div>
       </div>
 
-      <!-- SAMPLE TRACKING -->
+      <!-- =========================================================
+           4. SAMPLE TRACKING
+           ========================================================= -->
       <div id="sampleTrackingPage" class="scroll-view hidden">
         <div class="kpi-strip">
           <div class="kpi-box"><small>Total Samples</small><h2 id="stTotalCount">0</h2></div>
@@ -1028,9 +1114,35 @@ html, body { scroll-behavior:smooth; }
             <div id="stNotice" style="font-size:12px;color:#0f9d58;margin-top:6px"></div>
           </div>
         </section>
+
+        <section class="panel doctor" style="margin-top:10px" id="sampleQcSection">
+          <div class="panel-head"><span>🧪 Sample Rejection &amp; Internal QC Log</span></div>
+          <div class="panel-body">
+            <div class="fields" style="grid-template-columns:1.2fr 1.5fr 1fr auto;align-items:end;gap:8px;margin-bottom:8px">
+              <div class="field"><label>Sample / Patient ID</label><input id="qcSampleRef" placeholder="e.g. ORD-101 or Patient Name"></div>
+              <div class="field"><label>Reason / QC Note *</label><input id="qcReasonInput" placeholder="e.g. Haemolysed / Clotted / QC Pass"></div>
+              <div class="field"><label>Type</label>
+                <select id="qcEventType">
+                  <option value="Sample Rejected">Sample Rejected</option>
+                  <option value="Internal QC Pass">Internal QC Pass</option>
+                  <option value="Analyzer Calibration">Analyzer Calibration</option>
+                </select>
+              </div>
+              <button type="button" class="btn teal" id="qcAddLogBtn">+ Log QC / Rejection</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Sample / Ref</th><th>Type</th><th>Details</th><th>By</th></tr></thead>
+                <tbody id="qcLogRows"><tr><td colspan="5" class="empty">No QC or rejection logs yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <!-- ACCOUNTS & EXPENSES -->
+      <!-- =========================================================
+           5. ACCOUNTS & EXPENSES
+           ========================================================= -->
       <div id="accountsPage" class="scroll-view hidden">
         <div class="kpi-strip">
           <div class="kpi-box"><small>Total Billed</small><h2 id="accTotalBilled">₹0</h2></div>
@@ -1067,7 +1179,7 @@ html, body { scroll-behavior:smooth; }
               <div class="fields">
                 <div class="field"><label>Date</label><input id="expDate" type="date"></div>
                 <div class="field"><label>Amount (₹) *</label><input id="expAmount" type="number" min="1"></div>
-                <div class="field"><label>Where Spent</label>
+                <div class="field"><label>Where Spent (कहाँ खर्च)</label>
                   <select id="expCategory">
                     <option>Staff Salary &amp; Wages</option>
                     <option>Medical &amp; OT Consumables</option>
@@ -1078,14 +1190,14 @@ html, body { scroll-behavior:smooth; }
                     <option>Other</option>
                   </select>
                 </div>
-                <div class="field"><label>How Paid</label>
+                <div class="field"><label>How Paid (कैसे खर्च)</label>
                   <select id="expPaySource">
-                    <option value="Cash Galla">Cash Galla</option>
+                    <option value="Cash Galla">Cash Galla (गल्ले से नकद)</option>
                     <option value="Bank / UPI">Bank / UPI Transfer</option>
                     <option value="Card">Card</option>
                   </select>
                 </div>
-                <div class="field"><label>Paid To</label><input id="expPaidTo" placeholder="Staff / Vendor"></div>
+                <div class="field"><label>Paid To (किसको दिया)</label><input id="expPaidTo" placeholder="Staff / Vendor"></div>
                 <div class="field"><label>Note / Bill No.</label><input id="expNote" placeholder="Details"></div>
                 <div class="field full"><button class="btn green" id="expAddBtn" type="button" style="width:100%">+ Add Expense</button></div>
               </div>
@@ -1117,7 +1229,9 @@ html, body { scroll-behavior:smooth; }
         </section>
       </div>
 
-      <!-- INVENTORY & STOCK -->
+      <!-- =========================================================
+           6. INVENTORY & STOCK
+           ========================================================= -->
       <div id="inventoryPage" class="scroll-view hidden">
         <div class="kpi-strip">
           <div class="kpi-box"><small>Total Items</small><h2 id="invTotalItems">0</h2></div>
@@ -1154,7 +1268,9 @@ html, body { scroll-behavior:smooth; }
         </section>
       </div>
 
-      <!-- CENTERS, STAFF & SUPPORT -->
+      <!-- =========================================================
+           7. CENTERS, STAFF & HELP
+           ========================================================= -->
       <div id="labSupportPage" class="scroll-view hidden">
         <div class="entry-cards" style="grid-template-columns:1fr 1fr">
           <section class="panel">
@@ -1238,56 +1354,68 @@ html, body { scroll-behavior:smooth; }
         </section>
       </div>
 
-      <!-- LAB & PRINT SETUP -->
+      <!-- =========================================================
+           8. LAB PRINT DESIGNER, DIRECT CLOUD WHATSAPP API & MENU CUSTOMIZER
+           ========================================================= -->
       <div id="reportDesignerPage" class="scroll-view hidden">
+
+        <!-- PART A: LAB MENU HIDE / SHOW CUSTOMIZER -->
         <div class="panel doctor" style="margin-bottom:10px">
-          <div class="panel-head"><span>🎛️ Lab Menu &amp; Workspace Hide/Show Customizer</span></div>
+          <div class="panel-head"><span>🎛️ Lab Menu &amp; Workspace Hide/Show Customizer (अपनी ज़रूरत के अनुसार मेनू छिपाएं या दिखाएं)</span></div>
           <div class="panel-body">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;font-size:12px">
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="visLiveQueue" style="width:16px;height:16px" checked>
-                <span><strong>Today's Live Patient Queue</strong></span>
+                <span><strong>Today's Live Patient Queue</strong><br><small style="color:#64748b">बाएँ तरफ़ आज के मरीज़ों की लाइव लिस्ट दिखाएं</small></span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="visSampleTracking" style="width:16px;height:16px" checked>
-                <span><strong>Sample &amp; Barcode Tracking Menu</strong></span>
+                <span><strong>Sample &amp; Barcode Tracking Menu</strong><br><small style="color:#64748b">सैंपल ट्रैकिंग और TAT मेनू दिखाएं</small></span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="visAccounts" style="width:16px;height:16px" checked>
-                <span><strong>Accounts &amp; Expenses Menu</strong></span>
+                <span><strong>Accounts &amp; Expenses Menu</strong><br><small style="color:#64748b">बकाया बिल और खर्च हिसाब मेनू दिखाएं</small></span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="visInventory" style="width:16px;height:16px" checked>
-                <span><strong>Reagent &amp; Kit Inventory Menu</strong></span>
+                <span><strong>Reagent &amp; Kit Inventory Menu</strong><br><small style="color:#64748b">स्टॉक और एक्सपायरी मेनू दिखाएं</small></span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="visCentersStaff" style="width:16px;height:16px" checked>
-                <span><strong>Centers, Staff &amp; Helpdesk Menu</strong></span>
+                <span><strong>Centers, Staff &amp; Helpdesk Menu</strong><br><small style="color:#64748b">ब्रांच, स्टाफ़ और सपोर्ट टिकट मेनू दिखाएं</small></span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="optPathVerify" style="width:16px;height:16px" checked>
-                <span><strong>NABL Pathologist Verify &amp; Lock</strong></span>
+                <span><strong>NABL Pathologist Verify &amp; Lock</strong><br><small style="color:#64748b">रिपोर्ट अप्रूव और लॉक करने का बटन दिखाएं</small></span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="optDoctorComm" style="width:16px;height:16px">
-                <span><strong>Doctor Referral &amp; Commission</strong></span>
+                <span><strong>Doctor Referral &amp; Commission</strong><br><small style="color:#64748b">डॉक्टर-वाइज कमीशन रजिस्टर दिखाएं</small></span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="optRepeatPatient" style="width:16px;height:16px" checked>
-                <span><strong>Repeat Patient Auto-Fill</strong></span>
+                <span><strong>Repeat Patient Auto-Fill</strong><br><small style="color:#64748b">मोबाइल नंबर डालते ही पुराना मरीज़ भरें</small></span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="optThermalSlip" style="width:16px;height:16px">
-                <span><strong>Counter Cash / Token Slip</strong></span>
+                <span><strong>Counter Cash / Token Slip</strong><br><small style="color:#64748b">टोकन और कैश रसीद प्रिंट बटन दिखाएं</small></span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
                 <input type="checkbox" id="optClinicalNotes" style="width:16px;height:16px">
-                <span><strong>Test Clinical Notes on Report</strong></span>
+                <span><strong>Test Clinical Notes on Report</strong><br><small style="color:#64748b">टेस्ट के नीचे डॉक्टर नोट प्रिंट करें</small></span>
+              </label>
+              <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
+                <input type="checkbox" id="visLogoStudio" style="width:16px;height:16px" checked>
+                <span><strong>Manual &amp; Auto Logo Studio (520+)</strong><br><small style="color:#64748b">Hospital / Lab / Pharmacy Logo Studio</small></span>
+              </label>
+              <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;cursor:pointer">
+                <input type="checkbox" id="visPrintTemplates" style="width:16px;height:16px" checked>
+                <span><strong>Print Layout Templates (520+)</strong><br><small style="color:#64748b">520+ Ready A4 / OPD / Bill Layout Designs</small></span>
               </label>
             </div>
 
             <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1">
-              <strong style="font-size:12.5px;color:#0f172a;display:block;margin-bottom:8px">🩺 OPD Slip &amp; Prescription Fields Hide/Show</strong>
+              <strong style="font-size:12.5px;color:#0f172a;display:block;margin-bottom:8px">🩺 OPD Slip &amp; Prescription Fields Hide/Show (Diagnosis, Doctor Name, BP/Vitals, Symptoms, Rx, Fee)</strong>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;font-size:12px" id="opdSlipFieldChecklist">
                 <label style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px;cursor:pointer">
                   <input type="checkbox" id="slipShowDoctor" data-slip-field="doctor" style="width:15px;height:15px" checked> <span><strong>Doctor Name</strong></span>
@@ -1317,8 +1445,9 @@ html, body { scroll-behavior:smooth; }
           </div>
         </div>
 
+        <!-- PART B: DIRECT CLOUD WHATSAPP API -->
         <div class="panel billing" style="margin-bottom:10px">
-          <div class="panel-head"><span>📲 Direct Cloud WhatsApp API Setup</span></div>
+          <div class="panel-head"><span>📲 Direct Cloud WhatsApp API Setup (बिना फ़ोन या WhatsApp Web लॉगिन किए सीधे बिल और रिपोर्ट भेजें)</span></div>
           <div class="panel-body">
             <div class="fields" style="grid-template-columns:1fr 1.5fr 1.5fr;gap:8px">
               <div class="field">
@@ -1329,7 +1458,7 @@ html, body { scroll-behavior:smooth; }
                 </select>
               </div>
               <div class="field">
-                <label>Cloud API Endpoint URL</label>
+                <label>Cloud API Endpoint URL (Meta / Gateway)</label>
                 <input id="rdWaCloudUrl" placeholder="https://graph.facebook.com/v19.0/PHONE_ID/messages">
               </div>
               <div class="field">
@@ -1340,10 +1469,23 @@ html, body { scroll-behavior:smooth; }
           </div>
         </div>
 
-        <div class="panel doctor" style="margin-bottom:10px">
-          <div class="panel-head"><span>🎨 Manual Logo Generator &amp; Multi-Document Print Customizer</span></div>
+        
+        <!-- PART B2: MANUAL & AUTOMATIC LOGO STUDIO (520+ TEMPLATES) + PRINT LAYOUT TEMPLATES (520+) -->
+        <div class="panel doctor" id="acdLogoStudioPanel" style="margin-bottom:10px">
+          <div class="panel-head">
+            <span>🎨 Manual &amp; Auto Logo Studio (520+ Designs — Hospital / Lab / Pharmacy)</span>
+            <span class="badge badge-verified" id="rdLogoCountBadge">520+ Logo Templates</span>
+          </div>
           <div class="panel-body">
-            <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end">
+            <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end">
+              <div class="field"><label>Organization Type</label>
+                <select id="rdLogoOrgType">
+                  <option value="hospital">🏥 Hospital</option>
+                  <option value="lab">🔬 Diagnostic Lab</option>
+                  <option value="pharmacy">💊 Pharmacy / Medical</option>
+                  <option value="all">✚ Hospital + Lab + Pharmacy</option>
+                </select>
+              </div>
               <div class="field"><label>Preview / Print Document</label>
                 <select id="rdPreviewDocType">
                   <option value="lab">Pathology Lab A4 Report</option>
@@ -1351,13 +1493,15 @@ html, body { scroll-behavior:smooth; }
                   <option value="surgery">Discharge Paper &amp; Indoor Bill</option>
                 </select>
               </div>
-              <div class="field"><label>Logo Monogram (2-4 Letters)</label><input id="rdGenLogoText" maxlength="5" placeholder="e.g. SSH / ACD"></div>
+              <div class="field"><label>Logo Monogram (2-5 Letters)</label><input id="rdGenLogoText" maxlength="5" placeholder="Auto or e.g. SSH / ACD"></div>
               <div class="field"><label>Logo Medical Icon</label>
                 <select id="rdGenLogoIcon">
                   <option value="✚">✚ Medical Cross</option>
                   <option value="🏥">🏥 Hospital</option>
                   <option value="🔬">🔬 Microscope / Lab</option>
                   <option value="🩺">🩺 Stethoscope</option>
+                  <option value="💊">💊 Pharmacy / Capsule</option>
+                  <option value="❤️">❤️ Care / Heart</option>
                 </select>
               </div>
               <div class="field"><label>Logo Shape</label>
@@ -1365,14 +1509,65 @@ html, body { scroll-behavior:smooth; }
                   <option value="rounded">Rounded Square</option>
                   <option value="circle">Circle Badge</option>
                   <option value="shield">Medical Shield</option>
+                  <option value="hexagon">Hexagon Crest</option>
+                  <option value="ribbon">Pill / Crest Frame</option>
                 </select>
               </div>
               <div class="field"><label>Logo Color</label><input id="rdGenLogoColor" type="color" value="#0866df" style="height:32px;padding:2px"></div>
-              <div class="field"><button type="button" class="btn purple" id="rdApplyGenLogoBtn" style="width:100%">✨ Generate &amp; Apply Logo</button></div>
             </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
+              <button type="button" class="btn teal" id="rdAutoGenerateLogoBtn">🤖 Auto-Generate Logo</button>
+              <button type="button" class="btn purple" id="rdApplyGenLogoBtn">✨ Apply Manual / Selected Logo</button>
+              <div style="display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap">
+                <label style="margin:0">Logo Template # (1-520):</label>
+                <input id="rdLogoTemplateNum" type="number" min="1" max="520" value="1" style="width:82px;height:32px">
+                <button type="button" class="btn light" id="rdPrevLogoTplBtn">◀</button>
+                <button type="button" class="btn light" id="rdNextLogoTplBtn">▶</button>
+                <input id="rdLogoSearchInput" placeholder="Filter style/color..." style="width:155px;height:32px">
+              </div>
+            </div>
+
+            <div id="rdLogoPreviewBanner" style="display:flex;align-items:center;gap:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin-top:10px">
+              <div id="rdLiveLogoBox" style="width:60px;height:60px;display:grid;place-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:8px"></div>
+              <div style="min-width:0;flex:1">
+                <strong id="rdLiveLogoTitle" style="font-size:13px;color:#0f172a">Logo Template #1</strong>
+                <div id="rdLiveLogoSub" style="font-size:11.5px;color:#64748b">Auto &amp; Manual Logo Studio Ready</div>
+              </div>
+            </div>
+
+            <div id="rdLogoGalleryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;max-height:220px;overflow-y:auto;margin-top:10px;padding:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px"></div>
           </div>
         </div>
 
+        <!-- PART B3: 520+ PRINT LAYOUT DESIGN TEMPLATES -->
+        <div class="panel billing" id="acdPrintTemplatesPanel" style="margin-bottom:10px">
+          <div class="panel-head">
+            <span>📄 Print Layout Design Templates (520+ Ready Layout Styles — A4 Report / OPD / Bill)</span>
+            <span class="badge badge-verified" id="rdPrintTplCountBadge">520+ Print Templates</span>
+          </div>
+          <div class="panel-body">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+              <label style="margin:0">Layout Template # (1-520):</label>
+              <input id="rdPrintTemplateNum" type="number" min="1" max="520" value="1" style="width:82px;height:32px">
+              <button type="button" class="btn light" id="rdPrevPrintTplBtn">◀</button>
+              <button type="button" class="btn light" id="rdNextPrintTplBtn">▶</button>
+              <select id="rdPrintTplCategory" style="width:185px;height:32px">
+                <option value="all">All 520+ Layout Styles</option>
+                <option value="boxed">Boxed Classic</option>
+                <option value="lines">Minimal Lines</option>
+                <option value="clean">Clean Borderless</option>
+                <option value="compact">Compact High-Density</option>
+                <option value="executive">Executive Hospital</option>
+              </select>
+              <button type="button" class="btn green" id="rdApplyPrintTplBtn">✓ Apply &amp; Save Layout Template</button>
+              <span id="rdPrintTplStatus" style="font-size:12px;color:#059669;font-weight:700"></span>
+            </div>
+            <div id="rdPrintTemplateGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;max-height:210px;overflow-y:auto;padding:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px"></div>
+          </div>
+        </div>
+
+        <!-- PART C: A4 PRINT & LETTERHEAD DESIGNER -->
         <div class="panel">
           <div class="panel-head"><span>⚙ A4 Print Layout, Pre-Printed Letterhead &amp; Signatures Setup</span></div>
           <div class="panel-body">
@@ -1390,16 +1585,16 @@ html, body { scroll-behavior:smooth; }
 
             <hr style="border:0;border-top:1px solid #e2e8f0;margin:12px 0">
             <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin-bottom:8px;background:#f8fafc;padding:8px;border-radius:6px;border:1px solid #cbd5e1">
-              <label style="display:flex;align-items:center;gap:5px;font-weight:700"><input type="checkbox" id="rdShowHeader" style="width:auto;height:auto" checked> Show Digital Lab Header</label>
+              <label style="display:flex;align-items:center;gap:5px;font-weight:700"><input type="checkbox" id="rdShowHeader" style="width:auto;height:auto" checked> Show Digital Lab Header (Uncheck for Pre-Printed Letterhead)</label>
               <label style="display:flex;align-items:center;gap:5px;font-weight:700"><input type="checkbox" id="rdShowLabName" style="width:auto;height:auto" checked> Show Lab Name</label>
               <label style="display:flex;align-items:center;gap:5px;font-weight:700"><input type="checkbox" id="rdShowReportBanner" style="width:auto;height:auto" checked> Show Report Title Bar</label>
             </div>
 
             <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
-              <div class="field"><label>Top Margin (mm)</label><input id="rdMarginTop" type="number" min="0" max="120" value="10"></div>
-              <div class="field"><label>Bottom Margin (mm)</label><input id="rdMarginBottomTop" type="number" min="5" max="80" value="9" oninput="$('rdMarginBottom').value=this.value"></div>
-              <div class="field"><label>Side Margin (mm)</label><input id="rdMarginSideTop" type="number" min="4" max="35" value="12" oninput="$('rdMarginSide').value=this.value"></div>
-              <div class="field"><label>Letterhead Space (mm)</label><input id="rdHeaderHeight" type="number" min="0" max="90" value="0"></div>
+              <div class="field"><label>Top Margin / ऊपर से जगह (mm)</label><input id="rdMarginTop" type="number" min="0" max="120" value="10"></div>
+              <div class="field"><label>Bottom Margin / नीचे से जगह (mm)</label><input id="rdMarginBottomTop" type="number" min="5" max="80" value="9" oninput="$('rdMarginBottom').value=this.value"></div>
+              <div class="field"><label>Left &amp; Right Margin / दाएं-बाएं (mm)</label><input id="rdMarginSideTop" type="number" min="4" max="35" value="12" oninput="$('rdMarginSide').value=this.value"></div>
+              <div class="field"><label>Pre-Printed Letterhead Space (mm)</label><input id="rdHeaderHeight" type="number" min="0" max="90" value="0"></div>
               <div class="field"><label>Lab Name Size</label>
                 <select id="rdHeaderFontSize"><option value="16px">16px</option><option value="18px">18px</option><option value="20px" selected>20px</option><option value="23px">23px</option></select>
               </div>
@@ -1465,7 +1660,9 @@ html, body { scroll-behavior:smooth; }
         </div>
       </div>
 
-      <!-- SUPER ADMIN CONTROL CENTER -->
+      <!-- =========================================================
+           9. UNIFIED SUPER ADMIN CONTROL CENTER (FULL COMMAND & CONTROL)
+           ========================================================= -->
       <div id="superAdminCenter" class="scroll-view hidden">
         <div class="sa-tabs" id="saTabBar">
           <button type="button" class="sa-tab active" data-sa-tab="overview">📊 All Labs, Lock &amp; Device Reset</button>
@@ -1477,6 +1674,7 @@ html, body { scroll-behavior:smooth; }
           <button type="button" class="sa-tab" data-sa-tab="history">📜 All Tenants History &amp; Audit</button>
         </div>
 
+        <!-- SA Tab 1: Overview, Remote Lock/Unlock & Device Reset -->
         <div id="saPaneOverview">
           <div class="kpi-strip">
             <div class="kpi-box"><small>Total Labs</small><h2 id="saTotalLabs">—</h2></div>
@@ -1496,9 +1694,10 @@ html, body { scroll-behavior:smooth; }
             </div>
           </section>
 
+          
           <section class="panel" style="margin-bottom:10px">
             <div class="panel-head" style="border-top-color:#7c3aed;color:#6d28d9">
-              <span>👑 Super Admin Hospital &amp; Lab SaaS Master Rights</span>
+              <span>👑 Super Admin Hospital &amp; Lab SaaS Master Rights (3-in-1 Tenant Control &amp; Global Audit)</span>
               <button type="button" class="btn light" id="saRefreshHospitalStatsBtn">↻ Refresh Tenant Stats</button>
             </div>
             <div class="panel-body">
@@ -1508,12 +1707,15 @@ html, body { scroll-behavior:smooth; }
                 <div class="kpi-box"><small>Total Lab Orders</small><h2 id="saAllLabOrdersCount" style="color:#059669">—</h2></div>
                 <div class="kpi-box"><small>Total Shift Closings</small><h2 id="saAllShiftsCount" style="color:#7c3aed">—</h2></div>
               </div>
+              <div style="font-size:12px;color:#475569">
+                <strong>Super Admin Master Rights:</strong> आप नीचे दी गई तालिका से किसी भी अस्पताल/लैब का <b>Software Mode</b> (Mode 1: Lab Only / Mode 2: Hospital Only / Mode 3: Full Hospital + Lab), <b>Subscription Plan</b>, <b>Remote Lock/Unlock</b> और <b>Device UUID Reset</b> एक क्लिक में नियंत्रित कर सकते हैं।
+              </div>
             </div>
           </section>
 
           <section class="panel" style="margin-bottom:10px">
             <div class="panel-head" style="border-top-color:#0f9d58;color:#065f46">
-              <span>➕ Create New Hospital / Lab Center Directly</span>
+              <span>➕ Create New Hospital / Lab Center Directly (Super Admin Quick Onboarding)</span>
               <button type="button" class="btn light" id="saExportLabsCsvBtn">📥 Export All Tenants CSV</button>
             </div>
             <div class="panel-body">
@@ -1535,7 +1737,7 @@ html, body { scroll-behavior:smooth; }
           </section>
 
           <section class="panel">
-            <div class="panel-head"><span>🏥 Master Laboratory &amp; Hospital Directory</span></div>
+            <div class="panel-head"><span>🏥 Master Laboratory &amp; Hospital Directory — Mode, Plan, Trial/Sub, Lock &amp; Device Reset</span></div>
             <div class="panel-body">
               <div class="table-wrap">
                 <table>
@@ -1547,9 +1749,10 @@ html, body { scroll-behavior:smooth; }
           </section>
         </div>
 
+        <!-- SA Tab: Festival & Celebration Sparkle Banner -->
         <div id="saPaneFestival" class="hidden">
           <section class="panel" style="border:2px solid #ea580c">
-            <div class="panel-head" style="color:#c2410c;border-top-color:#ea580c"><span>🎊 Live Animated Festival &amp; Celebration Banner</span></div>
+            <div class="panel-head" style="color:#c2410c;border-top-color:#ea580c"><span>🎊 Live Animated Festival &amp; Celebration Banner (Diwali, Durga Puja, Holi, Eid, New Year)</span></div>
             <div class="panel-body">
               <div class="fields" style="grid-template-columns:1fr 1fr 2fr 2fr;gap:8px;margin-bottom:10px">
                 <div class="field">
@@ -1569,8 +1772,14 @@ html, body { scroll-behavior:smooth; }
                     <option value="gold">New Year / Republic Blue</option>
                   </select>
                 </div>
-                <div class="field"><label>Main Greeting Text</label><input id="saFestTitle" placeholder="✨ शुभ दीपावली! Happy Diwali ✨"></div>
-                <div class="field"><label>Subtitle Message</label><input id="saFestSub" placeholder="आप सभी को हार्दिक शुभकामनाएँ!"></div>
+                <div class="field">
+                  <label>Main Greeting Text (Hindi / English)</label>
+                  <input id="saFestTitle" placeholder="✨ शुभ दीपावली! Happy Diwali ✨">
+                </div>
+                <div class="field">
+                  <label>Subtitle Message</label>
+                  <input id="saFestSub" placeholder="आप सभी को हार्दिक शुभकामनाएँ!">
+                </div>
               </div>
               <div class="actions">
                 <button type="button" class="btn green" id="saSaveFestBtn">✨ Publish Festival Banner Live</button>
@@ -1580,13 +1789,18 @@ html, body { scroll-behavior:smooth; }
           </section>
         </div>
 
+        <!-- SA Tab 2: Per-Lab Plan Assignment & Feature Hide/Show Control -->
         <div id="saPaneFeatures" class="hidden">
           <section class="panel">
-            <div class="panel-head"><span>🎛️ Super Admin Per-Lab Plan &amp; Feature Access Control</span></div>
+            <div class="panel-head"><span>🎛️ Super Admin Per-Lab Plan &amp; Feature Access Control (जिस लैब ने जितना पैसा दिया, वही फीचर चालू करें)</span></div>
             <div class="panel-body">
               <div class="fields" style="grid-template-columns:1.5fr 1fr auto;align-items:end;margin-bottom:12px">
-                <div class="field"><label>Select Laboratory *</label><select id="saFeatureLabSelect"><option value="">Choose Laboratory...</option></select></div>
-                <div class="field"><label>Apply Subscription Plan Preset</label>
+                <div class="field">
+                  <label>Select Laboratory *</label>
+                  <select id="saFeatureLabSelect"><option value="">Choose Laboratory...</option></select>
+                </div>
+                <div class="field">
+                  <label>Apply Subscription Plan Preset</label>
                   <select id="saPlanPresetSelect">
                     <option value="standard">Plan 1: Standard Lab (₹10,000 + ₹2,000/yr)</option>
                     <option value="advanced">Plan 2: Advanced NABL Center (₹18,000 + ₹4,000/yr)</option>
@@ -1621,6 +1835,18 @@ html, body { scroll-behavior:smooth; }
                 <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px">
                   <input type="checkbox" data-sa-feat="nabl_verify_lock" style="width:16px;height:16px" checked> <span><strong>8. NABL Pathologist Verify Lock</strong> (Advanced+)</span>
                 </label>
+                <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px">
+                  <input type="checkbox" data-sa-feat="logo_studio_500" style="width:16px;height:16px" checked> <span><strong>9. Manual &amp; Auto Logo Studio (520+)</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px">
+                  <input type="checkbox" data-sa-feat="print_templates_500" style="width:16px;height:16px" checked> <span><strong>10. Print Layout Templates (520+)</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px">
+                  <input type="checkbox" data-sa-feat="abha_rx_followup" style="width:16px;height:16px" checked> <span><strong>11. ABHA ID, Rx Templates &amp; Follow-Up</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px">
+                  <input type="checkbox" data-sa-feat="trend_qc_outsourcing" style="width:16px;height:16px" checked> <span><strong>12. Trend History, QC &amp; Outsourcing</strong></span>
+                </label>
               </div>
 
               <div class="actions">
@@ -1631,25 +1857,29 @@ html, body { scroll-behavior:smooth; }
           </section>
         </div>
 
+        <!-- SA Tab 3: 3-Tier Subscription Pricing Configuration -->
         <div id="saPanePricing" class="hidden">
           <section class="panel">
-            <div class="panel-head"><span>💳 3-Tier Subscription Plans</span></div>
+            <div class="panel-head"><span>💳 Market-Aligned 3-Tier Subscription Plans (India LIMS Pricing)</span></div>
             <div class="panel-body">
               <div class="entry-cards" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:10px">
                 <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc">
                   <strong style="color:#0f172a">Tier 1: Standard Lab</strong>
                   <div class="field"><label>1st Year Registration (₹)</label><input id="tier1Setup" type="number" value="10000"></div>
                   <div class="field"><label>Annual Renewal (₹/yr)</label><input id="tier1Renew" type="number" value="2000"></div>
+                  <small style="color:#64748b">Patient Entry, Combined A4 Print, Editable Rate List, QR Verify &amp; WhatsApp PDF</small>
                 </div>
                 <div style="border:2px solid #0866df;border-radius:8px;padding:10px;background:#eff6ff">
                   <strong style="color:#0866df">Tier 2: Advanced NABL Center</strong>
                   <div class="field"><label>1st Year Registration (₹)</label><input id="tier2Setup" type="number" value="18000"></div>
                   <div class="field"><label>Annual Renewal (₹/yr)</label><input id="tier2Renew" type="number" value="4000"></div>
+                  <small style="color:#1e40af">Everything in Standard + Sample Tracking, Accounts/Expenses, Doctor Commission &amp; Inventory</small>
                 </div>
                 <div style="border:1px solid #7c3aed;border-radius:8px;padding:10px;background:#f5f3ff">
                   <strong style="color:#7c3aed">Tier 3: Enterprise Chain</strong>
                   <div class="field"><label>1st Year Registration (₹)</label><input id="tier3Setup" type="number" value="30000"></div>
                   <div class="field"><label>Annual Renewal (₹/yr)</label><input id="tier3Renew" type="number" value="7000"></div>
+                  <small style="color:#5b21b6">All Features + Multi-Branch Centers, Unlimited Staff Role Logins &amp; Priority Support</small>
                 </div>
               </div>
               <div class="actions">
@@ -1660,6 +1890,7 @@ html, body { scroll-behavior:smooth; }
           </section>
         </div>
 
+        <!-- SA Tab 4: Device Lock & Security -->
         <div id="saPaneSecurity" class="hidden">
           <section class="panel">
             <div class="panel-head"><span>🔒 Single-Device Lock Reset &amp; Account Recovery</span></div>
@@ -1673,6 +1904,7 @@ html, body { scroll-behavior:smooth; }
           </section>
         </div>
 
+        <!-- SA Tab 5: Global Announcements & Helpdesk Tickets -->
         <div id="saPaneAnnouncements" class="hidden">
           <section class="panel" style="margin-bottom:10px">
             <div class="panel-head"><span>📢 Broadcast Announcement to All Laboratories</span></div>
@@ -1702,10 +1934,11 @@ html, body { scroll-behavior:smooth; }
           </section>
         </div>
 
+        <!-- SA Tab 6: Super Admin Cross-Tenant Complete History & Audit -->
         <div id="saPaneHistory" class="hidden">
           <section class="panel">
             <div class="panel-head">
-              <span>📜 Super Admin Complete System History</span>
+              <span>📜 Super Admin Complete System History (All Hospitals &amp; Labs — Recent Orders, OPD, Surgeries &amp; Audit Logs)</span>
               <button type="button" class="btn light" id="saLoadGlobalHistoryBtn">↻ Load Latest History</button>
             </div>
             <div class="panel-body">
@@ -1718,11 +1951,14 @@ html, body { scroll-behavior:smooth; }
             </div>
           </section>
         </div>
+
       </div>
+
     </section>
   </div>
 </div>
 
+<!-- Custom Non-Blocking Dialog -->
 <dialog id="acdCustomDialog" style="width:min(440px,92vw);border:1px solid #cbd5e1;border-radius:12px;padding:18px;color:#0f172a;box-shadow:0 20px 45px rgba(15,23,42,.25)">
   <h3 id="acdDlgTitle" style="margin:0 0 8px;font-size:16px">Confirm</h3>
   <p id="acdDlgMessage" style="margin:0 0 12px;font-size:13px;color:#475569;white-space:pre-line;line-height:1.5"></p>
@@ -1746,8 +1982,6 @@ const $=id=>document.getElementById(id);
 let user=null,role=null,labId=null,labs=[],catalogue=[],allParametersCache=[],selectedTests=[],flatRows=[],deferredPwaPrompt=null;
 let currentReportVerified = false;
 let superAdminBlockedFeatures = new Set();
-let editingOrderId = null;
-let editingPatientId = null;
 
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
@@ -1762,7 +1996,7 @@ $("dashInstallAppBtn")?.addEventListener("click", async () => {
     deferredPwaPrompt = null;
     if (res?.outcome === "accepted") $("dashInstallAppBtn").style.display = "none";
   } else {
-    alert("Android Chrome: 3-Dots (⋮) → 'Install app'. Windows/Mac Chrome/Edge: Address Bar Install icon.");
+    alert("App Install करने के लिए:\n\n• Android Chrome में: ऊपर दाईं तरफ़ 3-Dots (⋮) दबाएं → 'Install app' या 'Add to Home screen' चुनें।\n• Windows/Laptop Chrome या Edge में: Address Bar के दाईं तरफ़ Install (⊕ / 🖥️) आइकन पर क्लिक करें।\n• iPhone Safari में: Share बटन दबाकर 'Add to Home Screen' चुनें।");
   }
 });
 
@@ -1834,11 +2068,6 @@ function safe(s) {
   }[c]));
 }
 
-function todayIso() { return new Date().toLocaleDateString("en-CA"); }
-function generateUhid() {
-  return `UHID-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
-}
-
 function deviceId() {
   let id = localStorage.getItem("acd_device_id");
   if (!id) {
@@ -1863,7 +2092,9 @@ async function deviceHeartbeat() {
   } catch (e) {} finally { heartbeatBusy = false; }
 }
 
-/* BILLING */
+/* =========================================================
+   AUTO-BILLING CALCULATION (RATE LIST SUM + DUE)
+   ========================================================= */
 function calcDue() {
   const total = +($("total").value || 0);
   const discount = +($("discount").value || 0);
@@ -1886,8 +2117,12 @@ $("markFullPaidBtn")?.addEventListener("click", () => {
   calcDue();
 });
 
-/* MENU & WORKSPACE PREFERENCES */
-function getOptionalFeaturesKey() { return "acd_optional_features_" + (labId || "default"); }
+/* =========================================================
+   DUAL-LAYER MENU HIDE/SHOW & OPTIONAL FEATURES MANAGER
+   ========================================================= */
+function getOptionalFeaturesKey() {
+  return "acd_optional_features_" + (labId || "default");
+}
 function getOptionalFeatures() {
   const defaults = {
     liveQueue: true,
@@ -1900,6 +2135,8 @@ function getOptionalFeatures() {
     repeatPatient: true,
     thermalSlip: false,
     clinicalNotes: false,
+    logoStudio: true,
+    printTemplates: true,
     offlineSync: true,
     slipFields: { doctor: true, vitals: true, symptoms: true, rx: true, fee: true, uhid_token: true }
   };
@@ -1934,12 +2171,20 @@ function applyOptionalFeaturesUI() {
   if ($("optRepeatPatient")) $("optRepeatPatient").checked = !!opts.repeatPatient;
   if ($("optThermalSlip")) $("optThermalSlip").checked = !!opts.thermalSlip;
   if ($("optClinicalNotes")) $("optClinicalNotes").checked = !!opts.clinicalNotes;
+  if ($("visLogoStudio")) $("visLogoStudio").checked = opts.logoStudio !== false;
+  if ($("visPrintTemplates")) $("visPrintTemplates").checked = opts.printTemplates !== false;
+
+  const canLogoStudio = (role === "super_admin") || (opts.logoStudio !== false && !superAdminBlockedFeatures.has("logo_studio_500"));
+  const canPrintTpls = (role === "super_admin") || (opts.printTemplates !== false && !superAdminBlockedFeatures.has("print_templates_500"));
+  $("acdLogoStudioPanel")?.classList.toggle("hidden", !canLogoStudio);
+  $("acdPrintTemplatesPanel")?.classList.toggle("hidden", !canPrintTpls);
 
   const sf = Object.assign({ doctor: true, vitals: true, symptoms: true, rx: true, fee: true, uhid_token: true }, opts.slipFields || {});
   document.querySelectorAll("[data-slip-field]").forEach(cb => {
     cb.checked = sf[cb.dataset.slipField] !== false;
   });
 
+  // Apply visibility on OPD Desk form inputs as well
   $("opdDoctor")?.closest(".field")?.classList.toggle("hidden", !sf.doctor);
   $("opdVitals")?.closest(".field")?.classList.toggle("hidden", !sf.vitals);
   $("opdSymptoms")?.closest(".field")?.classList.toggle("hidden", !sf.symptoms);
@@ -1962,6 +2207,8 @@ $("saveOptionalFeaturesBtn")?.addEventListener("click", () => {
     repeatPatient: !!$("optRepeatPatient").checked,
     thermalSlip: !!$("optThermalSlip").checked,
     clinicalNotes: !!$("optClinicalNotes").checked,
+    logoStudio: $("visLogoStudio") ? !!$("visLogoStudio").checked : true,
+    printTemplates: $("visPrintTemplates") ? !!$("visPrintTemplates").checked : true,
     offlineSync: true,
     slipFields: {
       doctor: !!$("slipShowDoctor")?.checked,
@@ -1992,6 +2239,7 @@ function saveTestClinicalNote(testNameOrCode, noteText) {
   localStorage.setItem("acd_test_notes_" + (labId || "default"), JSON.stringify(store));
 }
 
+/* Repeat Patient Auto-Fill by Mobile (Online + Offline IndexedDB) */
 $("mobile")?.addEventListener("input", async () => {
   if (!getOptionalFeatures().repeatPatient || !labId) return;
   const mob = $("mobile").value.trim();
@@ -2018,12 +2266,13 @@ $("mobile")?.addEventListener("input", async () => {
       if (!$("age").value && found.age !== null) $("age").value = found.age;
       if (found.age_unit) $("ageUnit").value = found.age_unit;
       if (found.gender) $("gender").value = found.gender;
-      renderRows();
+      applyAgeGenderRangesToActiveRows();
       say("✓ Repeat patient loaded: " + found.patient_name);
     }
   } catch (e) {}
 });
 
+/* Thermal Token / Cash Slip */
 $("thermalSlipBtn")?.addEventListener("click", () => {
   const pName = $("patient").value.trim() || "Walk-in Patient";
   const currentLab = labs.find(x => x.id === labId);
@@ -2057,7 +2306,62 @@ $("thermalSlipBtn")?.addEventListener("click", () => {
   w.document.close();
 });
 
-/* RESULT FLAGS & INPUT CONTROLS */
+/* =========================================================
+   AGE & GENDER-WISE DYNAMIC NORMAL RANGE ENGINE (NABL)
+   ========================================================= */
+function getAgeInYears() {
+  const raw = Number($("age")?.value || 0);
+  if (!raw || raw <= 0) return null;
+  const unit = $("ageUnit")?.value || "Y";
+  if (unit === "Y") return raw;
+  if (unit === "M") return raw / 12;
+  if (unit === "D") return raw / 365;
+  return raw;
+}
+
+function resolveAgeGenderRange(paramName, fallbackRange) {
+  const pn = String(paramName || "").toLowerCase();
+  const gender = $("gender")?.value || "Male";
+  const ageY = getAgeInYears();
+  const isChild = ageY !== null && ageY < 12;
+  const isInfant = ageY !== null && ageY < 1;
+
+  if (pn === "haemoglobin" || pn === "hemoglobin") {
+    if (isInfant) return "11.0 - 16.5";
+    if (isChild) return "11.5 - 14.5";
+    return gender === "Female" ? "12.0 - 15.5" : "13.0 - 17.0";
+  }
+  if (pn.includes("erythrocytes") || pn.includes("rbc count")) {
+    if (isChild) return "4.00 - 5.20";
+    return gender === "Female" ? "3.80 - 4.80" : "4.50 - 5.50";
+  }
+  if (pn.includes("pcv") || pn.includes("hematocrit")) {
+    if (isChild) return "35.0 - 45.0";
+    return gender === "Female" ? "36.0 - 46.0" : "40.0 - 50.0";
+  }
+  if (pn.includes("creatinine")) {
+    if (isChild) return "0.3 - 0.7";
+    return gender === "Female" ? "0.5 - 1.1" : "0.7 - 1.3";
+  }
+  if (pn.includes("uric acid")) {
+    if (isChild) return "2.0 - 5.5";
+    return gender === "Female" ? "2.4 - 6.0" : "3.4 - 7.0";
+  }
+  return fallbackRange || "-";
+}
+
+function applyAgeGenderRangesToActiveRows() {
+  // Keep exact Catalogue reference ranges intact; only re-evaluate status flags
+  if (!flatRows.length) return;
+  renderRows();
+}
+$("gender")?.addEventListener("change", applyAgeGenderRangesToActiveRows);
+$("age")?.addEventListener("input", applyAgeGenderRangesToActiveRows);
+$("ageUnit")?.addEventListener("change", applyAgeGenderRangesToActiveRows);
+
+/* =========================================================
+   CRITICAL / PANIC VALUE & ABNORMAL FLAG DETECTION
+   ========================================================= */
 function getResultStatus(result, referenceRange, paramName = "") {
   const value = Number(String(result ?? "").replace(/,/g, "").trim());
   if (!String(result ?? "").trim() || !Number.isFinite(value)) return "";
@@ -2126,6 +2430,9 @@ function resultControl(p, index) {
   return '<input data-result="' + index + '" ' + (type === "numeric" ? 'inputmode="decimal"' : '') + ' placeholder="Enter value">';
 }
 
+let editingOrderId = null;
+let editingPatientId = null;
+
 function getOrderMetaStore() {
   try { return JSON.parse(localStorage.getItem("acd_order_meta_" + (labId || "default")) || "{}"); } catch (e) { return {}; }
 }
@@ -2159,7 +2466,9 @@ $("verifyReportBtn")?.addEventListener("click", () => {
   if (editingOrderId) {
     saveOrderMeta(editingOrderId, { verified: currentReportVerified });
   }
-  say(currentReportVerified ? "✓ Report Verified & Approved by Pathologist!" : "Report unlocked for editing.");
+  say(currentReportVerified
+    ? "✓ Report Verified & Approved by Pathologist!"
+    : "Report unlocked for editing.");
 });
 
 const BUILTIN_WIDAL_PARAMS = [
@@ -2210,11 +2519,10 @@ function renderRows() {
         '<td>Positive / Negative</td>' +
         '<td></td>' +
         '<td></td>' +
-        '<td></td>' +
         '</tr>'
       );
 
-      let matrix = '<tr><td colspan="7"><div style="overflow-x:auto"><table style="width:100%;min-width:560px;border-collapse:collapse"><thead><tr><th>INVESTIGATION</th>' +
+      let matrix = '<tr><td colspan="6"><div style="overflow-x:auto"><table style="width:100%;min-width:560px;border-collapse:collapse"><thead><tr><th>INVESTIGATION</th>' +
         dilutions.map(d => '<th style="text-align:center">' + d + '</th>').join("") +
         '</tr></thead><tbody>';
 
@@ -2253,6 +2561,8 @@ function renderRows() {
   });
 
   body.innerHTML = out.join("");
+
+
 
   body.querySelectorAll("[data-result]").forEach(el => {
     const index = +el.dataset.result;
@@ -2346,6 +2656,9 @@ function renderRows() {
   });
 }
 
+/* =========================================================
+   AUTO-CALCULATION ENGINE: CBC, LFT, LIPID, KFT/RFT, HBA1C
+   ========================================================= */
 function calculateTestProfileResults(test) {
   const rows = flatRows.filter(r => r.test_id === test.id);
   if (!rows.length) return;
@@ -2443,7 +2756,9 @@ function renderSelected() {
     (selectedTests.map(t => `${t.test_name} (₹${Number(t.price ?? t.default_price ?? 0)})`).join(", ") || "none");
 }
 
-/* CATALOGUE & RATE LIST */
+/* =========================================================
+   CATALOGUE & EDITABLE RATE LIST (100% OFFLINE + CLOUD SYNCED)
+   ========================================================= */
 function getLabPriceOverrideKey() { return "acd_lab_rate_list_" + (labId || "default"); }
 function getLabPriceOverrides() {
   try { return JSON.parse(localStorage.getItem(getLabPriceOverrideKey()) || "{}"); } catch (e) { return {}; }
@@ -2598,7 +2913,7 @@ const STANDARD_TEST_PACK = [
 $("catSeedPackBtn")?.addEventListener("click", async () => {
   if (!labId) return acdNotify("पहले Laboratory चुनें।", true);
   const ok = await acdConfirm(
-    "Standard Pathology Pack अपने Rate List में जोड़ें?",
+    "Standard Pathology Pack (Widal Matrix, Typhoid Card, Malaria, BT & CT, LFT, KFT, Lipid, TFT, HbA1c, Dengue, Urine R/M) अपने Rate List में जोड़ें?",
     "Add Standard Pathology Tests"
   );
   if (!ok) return;
@@ -2911,13 +3226,13 @@ $("catSaveParamsBtn").onclick = async () => {
 };
 
 $("catNewTestBtn").onclick = async () => {
-  const testName = await acdPrompt("नए Test का पूरा नाम लिखें:", "", "Create New Test");
+  const testName = await acdPrompt("नए Test का पूरा नाम लिखें (जैसे: Thyroid Profile / Malaria):", "", "Create New Test");
   if (!testName || !testName.trim()) return;
-  const testCode = await acdPrompt("Short Test Code लिखें:", testName.trim().toUpperCase().slice(0, 10), "Test Code");
+  const testCode = await acdPrompt("Short Test Code लिखें (जैसे: TFT / MP):", testName.trim().toUpperCase().slice(0, 10), "Test Code");
   if (!testCode || !testCode.trim()) return;
-  const priceStr = await acdPrompt("Test Rate / Price (₹) लिखें:", "300", "Test Price (₹)");
+  const priceStr = await acdPrompt("Test Rate / Price (₹) लिखें (जैसे: 300):", "300", "Test Price (₹)");
   const priceNum = Math.max(0, Number(priceStr || 0));
-  const dept = (await acdPrompt("Department लिखें:", "Biochemistry", "Department")) || "General";
+  const dept = (await acdPrompt("Department लिखें (जैसे: Biochemistry / Hematology / Serology):", "Biochemistry", "Department")) || "General";
 
   try {
     let newTestObj = null;
@@ -2970,7 +3285,9 @@ async function showCataloguePage() {
   else if (catalogue.length) await openCatalogueTest(catalogue[0].id);
 }
 
-/* TEST SEARCH & ADDITION */
+/* =========================================================
+   TEST SEARCH & AUTO-RATE ADDITION (INSTANT IN-MEMORY + OFFLINE)
+   ========================================================= */
 let chosenSearchWidal = false;
 let chosenSearchParameter = null;
 let chosenSearchTestId = null;
@@ -3171,6 +3488,7 @@ async function addTest() {
     price: testPrice
   });
 
+  // Deduplicate parameters by name while preserving exact Catalogue order & reference ranges
   const seenParamNames = new Set();
   const uniqueParams = params.filter(p => {
     const key = String(p.parameter_name || "").trim().toLowerCase();
@@ -3205,7 +3523,7 @@ async function addTest() {
   renderSelected();
   renderRows();
   recalculateBillFromSelectedTests();
-  say(`✓ ${displayName} added (₹${testPrice}) • ${uniqueParams.length} parameters ready.`);
+  say(`✓ ${displayName} added (₹${testPrice}) • ${params.length} parameters ready.`);
 
   const firstInput = $("testRows").querySelector(`[data-result="${startIndex}"]`);
   if (firstInput) firstInput.focus();
@@ -3307,7 +3625,9 @@ $("whatsappCurrentBtn").onclick = () => {
   );
 };
 
-/* TODAY'S QUEUE */
+/* =========================================================
+   TODAY'S LIVE PATIENT QUEUE (LEFT RAIL)
+   ========================================================= */
 let todayQueueCache = [];
 
 async function loadTodayLiveQueue() {
@@ -3372,7 +3692,9 @@ function renderTodayLiveQueue() {
 $("queueQuickFilter")?.addEventListener("input", renderTodayLiveQueue);
 $("refreshQueueBtn")?.addEventListener("click", loadTodayLiveQueue);
 
-/* PRINT & SETUP DESIGNER */
+/* =========================================================
+   LAB & PRINT SETUP DESIGNER
+   ========================================================= */
 let rdTempState = null;
 
 function readImageAsCompressedDataUrl(file, maxWidth = 420, maxHeight = 140) {
@@ -3400,6 +3722,259 @@ function readImageAsCompressedDataUrl(file, maxWidth = 420, maxHeight = 140) {
     reader.readAsDataURL(file);
   });
 }
+
+/* =========================================================
+   520+ MANUAL & AUTOMATIC LOGO STUDIO + 520+ PRINT TEMPLATES
+   ========================================================= */
+const LOGO_PALETTES = [
+  "#0866df", "#0f9d58", "#0d9488", "#7c3aed", "#dc2626", "#ea580c",
+  "#1e3a8a", "#0369a1", "#15803d", "#b45309", "#be185d", "#334155",
+  "#2563eb", "#059669", "#0891b2", "#6d28d9", "#e11d48", "#d97706",
+  "#1d4ed8", "#047857"
+];
+const LOGO_SHAPES = ["rounded", "circle", "shield", "hexagon", "ribbon"];
+const LOGO_ICONS = ["✚", "🏥", "🔬", "🩺", "💊", "❤️", "⚕️", "🧬"];
+
+function getLogoTemplateSpec(num) {
+  const idx = Math.max(1, Math.min(520, Number(num) || 1)) - 1;
+  const palette = LOGO_PALETTES[idx % LOGO_PALETTES.length];
+  const shape = LOGO_SHAPES[Math.floor(idx / LOGO_PALETTES.length) % LOGO_SHAPES.length];
+  const icon = LOGO_ICONS[Math.floor(idx / (LOGO_PALETTES.length * LOGO_SHAPES.length)) % LOGO_ICONS.length];
+  return {
+    number: idx + 1,
+    color: palette,
+    shape,
+    icon,
+    label: `Logo #${idx + 1} • ${shape.toUpperCase()}`
+  };
+}
+
+function buildLogoSvgDataUrl(text, icon, shape, color) {
+  const cleanText = String(text || "ACD").trim().toUpperCase().slice(0, 5) || "ACD";
+  const cleanIcon = icon || "✚";
+  const cleanCol = color || "#0866df";
+  let shapeSvg = `<rect x="3" y="3" width="84" height="84" rx="18" fill="${cleanCol}"/>`;
+  if (shape === "circle") {
+    shapeSvg = `<circle cx="45" cy="45" r="42" fill="${cleanCol}"/>`;
+  } else if (shape === "shield") {
+    shapeSvg = `<path d="M45 4 L84 18 V46 C84 68 66 82 45 88 C24 82 6 68 6 46 V18 Z" fill="${cleanCol}"/>`;
+  } else if (shape === "hexagon") {
+    shapeSvg = `<polygon points="45,4 83,24 83,66 45,86 7,66 7,24" fill="${cleanCol}"/>`;
+  } else if (shape === "ribbon") {
+    shapeSvg = `<rect x="4" y="14" width="82" height="62" rx="28" fill="${cleanCol}" stroke="#ffffff" stroke-width="2"/>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 90 90">${shapeSvg}<text x="45" y="35" text-anchor="middle" fill="#ffffff" font-size="21" font-family="Arial">${cleanIcon}</text><text x="45" y="65" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="900" font-family="Arial">${safe(cleanText)}</text></svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+function deriveAutoMonogram(name, orgType) {
+  const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return words.slice(0, 3).map(w => w[0]).join("").toUpperCase();
+  }
+  if (words.length === 1 && words[0].length >= 2) {
+    return words[0].slice(0, 3).toUpperCase();
+  }
+  return orgType === "pharmacy" ? "RX" : orgType === "hospital" ? "HSP" : "LAB";
+}
+
+function refreshLogoStudioPreview(specOverride = null) {
+  const num = Math.max(1, Math.min(520, Number($("rdLogoTemplateNum")?.value || 1)));
+  const spec = specOverride || getLogoTemplateSpec(num);
+  const orgType = $("rdLogoOrgType")?.value || "all";
+  const baseName = $("rdLabName")?.value.trim() || labs.find(x => x.id === labId)?.name || "ACD";
+  const mono = ($("rdGenLogoText")?.value || "").trim() || deriveAutoMonogram(baseName, orgType);
+  const icon = specOverride?.icon || $("rdGenLogoIcon")?.value || spec.icon;
+  const shape = specOverride?.shape || $("rdGenLogoShape")?.value || spec.shape;
+  const color = specOverride?.color || $("rdGenLogoColor")?.value || spec.color;
+
+  const dataUrl = buildLogoSvgDataUrl(mono, icon, shape, color);
+  if ($("rdLiveLogoBox")) {
+    $("rdLiveLogoBox").innerHTML = `<img src="${dataUrl}" alt="Logo Preview" style="width:54px;height:54px;object-fit:contain">`;
+  }
+  if ($("rdLiveLogoTitle")) $("rdLiveLogoTitle").textContent = `${spec.label} (${mono})`;
+  if ($("rdLiveLogoSub")) $("rdLiveLogoSub").textContent = `Type: ${orgType.toUpperCase()} • Icon: ${icon}`;
+  return dataUrl;
+}
+
+function renderLogoTemplatesGallery() {
+  const grid = $("rdLogoGalleryGrid");
+  if (!grid) return;
+  const filterTxt = ($("rdLogoSearchInput")?.value || "").trim().toLowerCase();
+  const baseName = $("rdLabName")?.value.trim() || labs.find(x => x.id === labId)?.name || "ACD";
+  const mono = ($("rdGenLogoText")?.value || "").trim() || deriveAutoMonogram(baseName, $("rdLogoOrgType")?.value || "all");
+  const curNum = Number($("rdLogoTemplateNum")?.value || 1);
+
+  const items = [];
+  for (let n = 1; n <= 520; n++) {
+    const sp = getLogoTemplateSpec(n);
+    if (filterTxt && !sp.label.toLowerCase().includes(filterTxt) && !sp.color.toLowerCase().includes(filterTxt) && !String(n).includes(filterTxt)) {
+      continue;
+    }
+    items.push(sp);
+    if (items.length >= 120) break; // keep DOM crisp while supporting all 520 via number/prev/next/filter
+  }
+
+  grid.innerHTML = items.map(sp => {
+    const url = buildLogoSvgDataUrl(mono, sp.icon, sp.shape, sp.color);
+    return `<button type="button" data-logo-tpl-pick="${sp.number}" style="border:${sp.number === curNum ? "2px solid #0866df" : "1px solid #cbd5e1"};background:#fff;border-radius:7px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <img src="${url}" alt="Logo ${sp.number}" style="width:42px;height:42px;object-fit:contain">
+      <span style="font-size:10.5px;font-weight:700;color:#1e293b">#${sp.number} • ${safe(sp.shape)}</span>
+    </button>`;
+  }).join("");
+
+  grid.querySelectorAll("[data-logo-tpl-pick]").forEach(btn => {
+    btn.onclick = () => {
+      const n = Number(btn.dataset.logoTplPick);
+      const sp = getLogoTemplateSpec(n);
+      if ($("rdLogoTemplateNum")) $("rdLogoTemplateNum").value = n;
+      if ($("rdGenLogoIcon")) $("rdGenLogoIcon").value = sp.icon;
+      if ($("rdGenLogoShape")) $("rdGenLogoShape").value = sp.shape;
+      if ($("rdGenLogoColor")) $("rdGenLogoColor").value = sp.color;
+      refreshLogoStudioPreview(sp);
+      renderLogoTemplatesGallery();
+    };
+  });
+}
+
+function getPrintLayoutTemplateSpec(num) {
+  const idx = Math.max(1, Math.min(520, Number(num) || 1)) - 1;
+  const accents = ["#0b4fa8", "#0f9d58", "#0d9488", "#7c3aed", "#b45309", "#1e3a8a", "#0369a1", "#334155", "#15803d", "#6d28d9"];
+  const boxStyles = ["boxed", "lines", "clean"];
+  const spacings = ["3px", "4.5px", "6px"];
+  const marginsTop = [8, 10, 14, 18, 25, 35];
+  const fonts = ["Arial, Helvetica, sans-serif", "'Times New Roman', Times, serif", "Georgia, serif"];
+
+  const accentColor = accents[idx % accents.length];
+  const patientBoxStyle = boxStyles[Math.floor(idx / accents.length) % boxStyles.length];
+  const rowSpacing = spacings[Math.floor(idx / (accents.length * boxStyles.length)) % spacings.length];
+  const marginTopMm = marginsTop[Math.floor(idx / (accents.length * boxStyles.length * spacings.length)) % marginsTop.length];
+  const fontFamily = fonts[Math.floor(idx / 7) % fonts.length];
+  const category = marginTopMm >= 25 ? "executive" : rowSpacing === "3px" ? "compact" : patientBoxStyle;
+
+  return {
+    number: idx + 1,
+    category,
+    title: `Layout #${idx + 1} (${patientBoxStyle.toUpperCase()})`,
+    patch: {
+      accentColor,
+      patientBoxStyle,
+      rowSpacing,
+      marginTopMm,
+      fontFamily
+    }
+  };
+}
+
+function renderPrintTemplatesGallery() {
+  const grid = $("rdPrintTemplateGrid");
+  if (!grid) return;
+  const cat = $("rdPrintTplCategory")?.value || "all";
+  const curNum = Number($("rdPrintTemplateNum")?.value || 1);
+  const list = [];
+  for (let n = 1; n <= 520; n++) {
+    const tpl = getPrintLayoutTemplateSpec(n);
+    if (cat !== "all" && tpl.category !== cat) continue;
+    list.push(tpl);
+    if (list.length >= 90) break;
+  }
+
+  grid.innerHTML = list.map(tpl => `
+    <button type="button" data-print-tpl-pick="${tpl.number}" style="border:${tpl.number === curNum ? "2px solid #7c3aed" : "1px solid #cbd5e1"};background:#fff;border-radius:7px;padding:8px;cursor:pointer;text-align:left">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="width:12px;height:12px;border-radius:3px;background:${tpl.patch.accentColor};display:inline-block"></span>
+        <strong style="font-size:11.5px;color:#0f172a">${safe(tpl.title)}</strong>
+      </div>
+      <div style="font-size:10.5px;color:#64748b;margin-top:4px">Top: ${tpl.patch.marginTopMm}mm • Rows: ${tpl.patch.rowSpacing}</div>
+    </button>
+  `).join("");
+
+  grid.querySelectorAll("[data-print-tpl-pick]").forEach(btn => {
+    btn.onclick = () => {
+      const n = Number(btn.dataset.printTplPick);
+      if ($("rdPrintTemplateNum")) $("rdPrintTemplateNum").value = n;
+      applySelectedPrintTemplate(n);
+    };
+  });
+}
+
+function applySelectedPrintTemplate(num) {
+  const tpl = getPrintLayoutTemplateSpec(num);
+  if ($("rdAccentColor")) $("rdAccentColor").value = tpl.patch.accentColor;
+  if ($("rdPatientBoxStyle")) $("rdPatientBoxStyle").value = tpl.patch.patientBoxStyle;
+  if ($("rdRowSpacing")) $("rdRowSpacing").value = tpl.patch.rowSpacing;
+  if ($("rdMarginTop")) $("rdMarginTop").value = tpl.patch.marginTopMm;
+  if ($("rdFontFamily")) $("rdFontFamily").value = tpl.patch.fontFamily;
+  if ($("rdPrintTplStatus")) $("rdPrintTplStatus").textContent = `✓ Selected ${tpl.title} — Click "Save Report Design" or Preview.`;
+  renderPrintTemplatesGallery();
+}
+
+$("rdAutoGenerateLogoBtn")?.addEventListener("click", () => {
+  const orgType = $("rdLogoOrgType")?.value || "all";
+  const baseName = $("rdLabName")?.value.trim() || labs.find(x => x.id === labId)?.name || "ACD";
+  const autoMono = deriveAutoMonogram(baseName, orgType);
+  const randNum = Math.floor(Math.random() * 520) + 1;
+  const sp = getLogoTemplateSpec(randNum);
+  const typeIcon = orgType === "pharmacy" ? "💊" : orgType === "hospital" ? "🏥" : orgType === "lab" ? "🔬" : sp.icon;
+  if ($("rdGenLogoText")) $("rdGenLogoText").value = autoMono;
+  if ($("rdGenLogoIcon")) $("rdGenLogoIcon").value = typeIcon;
+  if ($("rdGenLogoShape")) $("rdGenLogoShape").value = sp.shape;
+  if ($("rdGenLogoColor")) $("rdGenLogoColor").value = sp.color;
+  if ($("rdLogoTemplateNum")) $("rdLogoTemplateNum").value = randNum;
+  const url = refreshLogoStudioPreview({ ...sp, icon: typeIcon });
+  if (rdTempState) rdTempState.headerLogo = url;
+  renderLogoTemplatesGallery();
+  acdNotify(`🤖 Auto-Generated Logo #${randNum} (${autoMono})!`);
+});
+
+$("rdPrevLogoTplBtn")?.addEventListener("click", () => {
+  const cur = Number($("rdLogoTemplateNum")?.value || 1);
+  const next = cur <= 1 ? 520 : cur - 1;
+  $("rdLogoTemplateNum").value = next;
+  const sp = getLogoTemplateSpec(next);
+  if ($("rdGenLogoIcon")) $("rdGenLogoIcon").value = sp.icon;
+  if ($("rdGenLogoShape")) $("rdGenLogoShape").value = sp.shape;
+  if ($("rdGenLogoColor")) $("rdGenLogoColor").value = sp.color;
+  refreshLogoStudioPreview(sp);
+  renderLogoTemplatesGallery();
+});
+
+$("rdNextLogoTplBtn")?.addEventListener("click", () => {
+  const cur = Number($("rdLogoTemplateNum")?.value || 1);
+  const next = cur >= 520 ? 1 : cur + 1;
+  $("rdLogoTemplateNum").value = next;
+  const sp = getLogoTemplateSpec(next);
+  if ($("rdGenLogoIcon")) $("rdGenLogoIcon").value = sp.icon;
+  if ($("rdGenLogoShape")) $("rdGenLogoShape").value = sp.shape;
+  if ($("rdGenLogoColor")) $("rdGenLogoColor").value = sp.color;
+  refreshLogoStudioPreview(sp);
+  renderLogoTemplatesGallery();
+});
+
+["rdLogoTemplateNum", "rdGenLogoText", "rdGenLogoIcon", "rdGenLogoShape", "rdGenLogoColor", "rdLogoOrgType"].forEach(id => {
+  $(id)?.addEventListener("input", () => { refreshLogoStudioPreview(); renderLogoTemplatesGallery(); });
+  $(id)?.addEventListener("change", () => { refreshLogoStudioPreview(); renderLogoTemplatesGallery(); });
+});
+$("rdLogoSearchInput")?.addEventListener("input", renderLogoTemplatesGallery);
+
+$("rdPrevPrintTplBtn")?.addEventListener("click", () => {
+  const cur = Number($("rdPrintTemplateNum")?.value || 1);
+  const next = cur <= 1 ? 520 : cur - 1;
+  $("rdPrintTemplateNum").value = next;
+  applySelectedPrintTemplate(next);
+});
+$("rdNextPrintTplBtn")?.addEventListener("click", () => {
+  const cur = Number($("rdPrintTemplateNum")?.value || 1);
+  const next = cur >= 520 ? 1 : cur + 1;
+  $("rdPrintTemplateNum").value = next;
+  applySelectedPrintTemplate(next);
+});
+$("rdPrintTemplateNum")?.addEventListener("change", () => applySelectedPrintTemplate(Number($("rdPrintTemplateNum").value || 1)));
+$("rdPrintTplCategory")?.addEventListener("change", renderPrintTemplatesGallery);
+$("rdApplyPrintTplBtn")?.addEventListener("click", () => {
+  applySelectedPrintTemplate(Number($("rdPrintTemplateNum")?.value || 1));
+  $("rdSaveBtn")?.click();
+});
 
 function showReportDesignerPage() {
   const currentLab = labs.find(x => x.id === labId);
@@ -3460,6 +4035,10 @@ function showReportDesignerPage() {
   const rightPrev = $("rdRightSigPreview");
   if (rdTempState.rightSigImg) { rightPrev.src = rdTempState.rightSigImg; rightPrev.style.display = "block"; }
   else { rightPrev.style.display = "none"; }
+
+  refreshLogoStudioPreview();
+  renderLogoTemplatesGallery();
+  renderPrintTemplatesGallery();
 }
 
 $("rdLogoFile").addEventListener("change", async e => {
@@ -3552,31 +4131,6 @@ $("rdSaveBtn").onclick = async () => {
 };
 
 $("rdTestPreviewBtn").onclick = async () => {
-  const docType = $("rdPreviewDocType")?.value || "lab";
-  const labObj = labs.find(x => x.id === labId);
-  if (docType === "opd") {
-    window.ACDPrintModule.openOpdSlipPrint({
-      uhid: "UHID-2026-1001", token_no: 1, visit_date: todayIso(),
-      patient_name: "Sample OPD Patient", age: 34, age_unit: "Y", gender: "Male",
-      mobile: "9800000000", address: "Jamui, Bihar", doctor_name: "Dr. Consultant",
-      department: "General OPD", bp_pulse: "BP 120/80, Pulse 76",
-      symptoms: "Fever & weakness", prescription_notes: "1. Tab. Paracetamol 650mg SOS\n2. Review after 3 days",
-      fee_amount: 300, discount_amount: 0, paid_amount: 300, due_amount: 0, payment_mode: "Cash"
-    }, { labId, lab: labObj, slipFields: getOptionalFeatures().slipFields });
-    return;
-  }
-  if (docType === "surgery") {
-    window.ACDPrintModule.openSurgeryBillPrint({
-      uhid: "IPD-2026-051", admission_date: todayIso(), discharge_date: todayIso(),
-      patient_name: "Sample Indoor Patient", age: 28, gender: "Female",
-      mobile: "9800000000", address: "Jamui, Bihar", case_type: "Normal Delivery / Surgery",
-      procedure_name: "Sample Operative / Delivery Procedure", surgeon_name: "Dr. Surgeon",
-      anesthetist_name: "Dr. Anesthetist", package_amount: 15000, discount_amount: 0,
-      paid_amount: 15000, due_amount: 0, payment_mode: "Cash", status: "Discharged",
-      discharge_notes: "Patient stable at discharge. Follow post-op advice."
-    }, { labId, lab: labObj });
-    return;
-  }
   const data = collectReportDesignerForm();
   await window.ACDPrintModule.saveReportDesign(labId, data, db);
   window.ACDPrintModule.openCombinedA4Print({
@@ -3590,10 +4144,12 @@ $("rdTestPreviewBtn").onclick = async () => {
       { parameter_name: "Total Leucocyte Count (TLC)", result_value: "7800", unit: "/cumm", reference_range: "4000 - 11000" },
       { parameter_name: "Platelet Count", result_value: "2.45", unit: "Lakhs/cumm", reference_range: "1.50 - 4.50" }
     ]}]
-  }, { labId: labId, lab: labObj });
+  }, { labId: labId });
 };
 
-/* OFFLINE SYNC */
+/* =========================================================
+   ALWAYS-ON OFFLINE ENGINE & AUTO-SYNC (WITH CLICK TO SYNC)
+   ========================================================= */
 async function updateNetworkIndicator() {
   const el = $("offlineSyncStatus");
   if (!el) return;
@@ -3648,6 +4204,7 @@ async function flushOfflineSyncQueue() {
         if (job.operation === "insert") {
           result = await db.from(job.table_name).insert(payload);
           if (result.error) {
+            // Treat only an already-present matching primary key as an idempotent retry.
             if (result.error.code === "23505" && payload.id !== undefined && payload.id !== null) {
               const { data: existingRow, error: lookupError } = await db.from(job.table_name)
                 .select("id").eq("id", payload.id).eq("lab_id", labId).maybeSingle();
@@ -3767,12 +4324,14 @@ async function saveEntryOfflineLocally(patientName) {
   saveOrderMeta(offlineOrderId, { title: $("patientTitle").value, sample_type: $("sampleType").value, verified: currentReportVerified });
   await updateNetworkIndicator();
   await loadTodayLiveQueue();
-  say("✓ Offline Saved!");
+  say("✓ Offline Saved! इंटरनेट आते ही अपने-आप क्लाउड पर सिंक हो जाएगा।");
   const currentLab = labs.find(x => x.id === labId);
   window.ACDPrintModule.openCombinedA4Print(buildCurrentEntryReportObject(offlineOrderId), { labId: labId, lab: currentLab });
 }
 
-/* FESTIVAL BANNER */
+/* =========================================================
+   FESTIVAL SPARKLE BANNER LOADER & SUPER ADMIN PUBLISHER
+   ========================================================= */
 async function loadDashFestivalBanner() {
   try {
     let fest = JSON.parse(localStorage.getItem("acd_festival_banner_cache") || "null");
@@ -3819,7 +4378,9 @@ $("saSaveFestBtn")?.addEventListener("click", async () => {
   acdNotify("Festival Banner Updated!");
 });
 
-/* SAMPLE TRACKING */
+/* =========================================================
+   LAB ADMIN MODULES: SAMPLE TRACKING, ACCOUNTS, INVENTORY, CENTERS/STAFF
+   ========================================================= */
 async function loadLabAnnouncementsBanner() {
   const banner = $("labAnnouncementBanner");
   if (!banner || !labId || !navigator.onLine) return;
@@ -3917,7 +4478,7 @@ function renderSampleTracking() {
 });
 $("stRefreshBtn")?.addEventListener("click", loadSampleTracking);
 
-/* ACCOUNTS & EXPENSES */
+/* Accounts & Expenses (Cloud + Offline Synced) */
 let accOrdersCache = [], cloudExpensesCache = [];
 function getExpensesKey() { return "acd_lab_expenses_" + (labId || "default"); }
 function loadLocalExpenses() { return cloudExpensesCache.length ? cloudExpensesCache : JSON.parse(localStorage.getItem(getExpensesKey()) || "[]"); }
@@ -4087,7 +4648,7 @@ $("expAddBtn")?.addEventListener("click", async () => {
 ["accFromDate", "accToDate", "accDueFilter"].forEach(id => $(id)?.addEventListener("change", renderAccountsModule));
 $("accRefreshBtn")?.addEventListener("click", loadAccountsModule);
 
-/* INVENTORY */
+/* Inventory & Stock — local-first with tenant-scoped cloud sync */
 function getInventoryKey() { return "acd_lab_inventory_" + (labId || "default"); }
 function loadLocalInventory() {
   try {
@@ -4095,7 +4656,9 @@ function loadLocalInventory() {
     return Array.isArray(value) ? value : [];
   } catch (e) { return []; }
 }
-function saveLocalInventory(list) { localStorage.setItem(getInventoryKey(), JSON.stringify(list)); }
+function saveLocalInventory(list) {
+  localStorage.setItem(getInventoryKey(), JSON.stringify(list));
+}
 
 function inventoryCloudPayload(item) {
   return {
@@ -4165,6 +4728,7 @@ async function persistInventoryMutation(operation, item) {
 async function loadInventoryModule() {
   if (labId && navigator.onLine && db) {
     try {
+      // Retry pending offline writes before loading the authoritative cloud snapshot.
       await flushOfflineSyncQueue();
       const { data, error } = await db.from("hospital_inventory")
         .select("*").eq("lab_id", labId).order("updated_at", { ascending: false });
@@ -4175,9 +4739,14 @@ async function loadInventoryModule() {
       const localItems = loadLocalInventory();
       const migrated = [];
 
+      // Bring forward older local-only stock entries that predate cloud storage.
       for (const local of localItems) {
         if (local.id && cloudIds.has(local.id)) continue;
-        const item = { ...local, id: local.id || crypto.randomUUID(), lab_id: labId };
+        const item = {
+          ...local,
+          id: local.id || crypto.randomUUID(),
+          lab_id: labId
+        };
         if (!item.name || !String(item.name).trim()) continue;
         migrated.push(item);
         cloudIds.add(item.id);
@@ -4185,6 +4754,7 @@ async function loadInventoryModule() {
       }
 
       const merged = [...cloudItems, ...migrated];
+      // Preserve any still-pending offline changes if the server is temporarily rejecting writes.
       if (window.ACDOfflineDB) {
         const pending = (await window.ACDOfflineDB.getPendingSyncJobs(labId))
           .filter(job => job.table_name === "hospital_inventory");
@@ -4284,7 +4854,7 @@ $("invAddBtn")?.addEventListener("click", async () => {
   await persistInventoryMutation("insert", item);
 });
 
-/* CENTERS, STAFF & SUPPORT */
+/* Centers, Staff & Support */
 let activeLabTicketId = null;
 async function loadCentersStaffSupport() {
   if (!labId) return;
@@ -4375,7 +4945,9 @@ $("labThreadReplyBtn")?.addEventListener("click", async () => {
   } catch (e) {}
 });
 
-/* SUPER ADMIN */
+/* =========================================================
+   SUPER ADMIN FULL FEATURE, LOCK/UNLOCK & PLAN CONTROL CENTER
+   ========================================================= */
 const SA_PLAN_PRESETS = {
   standard: {
     label: "Standard Lab",
@@ -4614,7 +5186,7 @@ $("saResetDeviceBtn")?.addEventListener("click", async () => {
   try {
     const { error } = await db.rpc("acd_super_admin_reset_user_device", { p_email: email });
     if (error) throw error;
-    $("saSecurityMsg").textContent = "✓ Device lock cleared for " + email;
+    $("saSecurityMsg").textContent = "✓ Device lock cleared for " + email + " — Owner can now log in on a new device.";
   } catch (e) { $("saSecurityMsg").textContent = "Error: " + e.message; }
 });
 
@@ -4629,6 +5201,7 @@ $("saPublishAnnBtn")?.addEventListener("click", async () => {
   } catch (e) { $("saAnnMsg").textContent = "Error: " + e.message; }
 });
 
+/* Super Admin: Create New Center, Export Tenants CSV, Extend Trial / Activate Sub & Support Tickets */
 $("saCreateNewLabBtn")?.addEventListener("click", async () => {
   if (role !== "super_admin") return;
   const name = $("saNewLabName").value.trim();
@@ -4759,7 +5332,9 @@ async function loadSaAllTickets() {
 }
 $("saRefreshTicketsBtn")?.addEventListener("click", loadSaAllTickets);
 
-/* SESSION INIT */
+/* =========================================================
+   SESSION INIT & 100% INSTANT OFFLINE RESUME
+   ========================================================= */
 function saveOfflineSessionSnapshot(snapshot) {
   try { localStorage.setItem("acd_offline_session_snapshot", JSON.stringify(snapshot)); } catch (e) {}
 }
@@ -4802,12 +5377,16 @@ async function init() {
     await loadTodayLiveQueue();
     applyOptionalFeaturesUI();
     $("date").value = new Date().toISOString().slice(0, 10);
-    say("📴 Offline Mode Active • " + catalogue.length + " tests ready.");
+    say("📴 Offline Mode Active (Fast Local Cache) • " + catalogue.length + " tests ready.");
     $("mobile")?.focus();
-    return;
+    if (!navigator.onLine) return;
   }
 
-  if (!session) {
+  if (!session && navigator.onLine) {
+    location.replace("index.html?logged_out=1");
+    return;
+  }
+  if (!session && !navigator.onLine) {
     location.replace("index.html?logged_out=1");
     return;
   }
@@ -4828,7 +5407,7 @@ async function init() {
   role = isSuper ? "super_admin" : "lab_admin";
   $("account").textContent = profile?.full_name || user.email;
   document.documentElement.classList.toggle("acd-is-super", role === "super_admin");
-  document.documentElement.classList.toggle("acd-lab-admin", role !== "super_admin");
+    document.documentElement.classList.toggle("acd-lab-admin", role !== "super_admin");
 
   if (role === "super_admin") {
     $("nav").querySelector('[data-page="Super Admin"]')?.removeAttribute("hidden");
@@ -4902,7 +5481,7 @@ async function init() {
   await loadTodayLiveQueue();
   await flushOfflineSyncQueue();
   $("date").value = new Date().toISOString().slice(0, 10);
-  say("✓ Enterprise LIMS Ready • " + catalogue.length + " tests cached.");
+  say("✓ Enterprise LIMS Ready • " + catalogue.length + " tests cached for Offline & Online.");
   $("mobile")?.focus();
 }
 
@@ -4930,7 +5509,9 @@ $("labSelect").onchange = async () => {
   await loadTodayLiveQueue();
 };
 
-/* SAVE & PRINT A4 */
+/* =========================================================
+   SAVE & PRINT A4
+   ========================================================= */
 let savePrintInProgress = false;
 
 $("save").onclick = async () => {
@@ -5079,7 +5660,9 @@ $("save").onclick = async () => {
   }
 };
 
-/* SAVED REPORTS */
+/* =========================================================
+   SAVED REPORTS ARCHIVE
+   ========================================================= */
 let srAllReports = [];
 let srPage = 1;
 const srPageSize = 25;
@@ -5356,7 +5939,9 @@ $("srRefresh").onclick = loadSavedReports;
 $("srPrev").onclick = () => { if (srPage > 1) { srPage--; srRender(); } };
 $("srNext").onclick = () => { srPage++; srRender(); };
 
-/* DROPDOWN & NAVIGATION */
+/* =========================================================
+   DROPDOWN MENU & NAVIGATION ROUTING (WITH HIDE/SHOW RULES)
+   ========================================================= */
 function closeAllDropdowns() {
   document.querySelectorAll(".nav-dd-menu").forEach(m => m.classList.add("hidden"));
 }
@@ -5538,14 +6123,21 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-/* HOSPITAL + LAB ENGINE */
+/* ============================================================================
+   UNIFIED HOSPITAL + LAB ENGINE (ZERO DUPLICATION, SHARED HELPERS)
+   ============================================================================ */
 let staffRole = sessionStorage.getItem("acd_staff_role") || "owner";
 let currentSaasMode = "hospital_lab_all";
 
+function todayIso() { return new Date().toLocaleDateString("en-CA"); }
+function generateUhid() {
+  return `UHID-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+}
 function isStaffRestricted() {
   return role !== "super_admin" && ["receptionist", "lab_technician", "accountant"].includes(staffRole);
 }
 
+/* Shared helper to save any hospital record online + offline queue */
 async function saveTenantRecord(storeName, tableName, record) {
   if (window.ACDOfflineDB) await window.ACDOfflineDB.putRecord(storeName, labId, record);
   if (navigator.onLine) {
@@ -5556,6 +6148,7 @@ async function saveTenantRecord(storeName, tableName, record) {
   }
 }
 
+/* Shared helper to transfer patient between OPD, Lab & Surgery without retyping */
 function transferPatientContext(target, data) {
   if (target === "lab") {
     resetEntryForm();
@@ -5580,6 +6173,7 @@ function transferPatientContext(target, data) {
   }
 }
 
+/* R.P. (Report Print) checkbox toggle in Lab Result Table */
 $("testRows")?.addEventListener("change", e => {
   const cb = e.target.closest("[data-rp-check]");
   if (!cb) return;
@@ -5956,7 +6550,8 @@ async function loadAuditTrailModule() {
 }
 $("auditRefreshBtn")?.addEventListener("click", loadAuditTrailModule);
 
-/* GLOBAL REFRESH & LAUNCHER */
+
+/* Global Refresh & Direct App Download */
 $("globalRefreshBtn")?.addEventListener("click", async () => {
   acdNotify("↻ Refreshing workspace...");
   await loadCatalogue();
@@ -5971,6 +6566,12 @@ $("globalRefreshBtn")?.addEventListener("click", async () => {
 });
 
 $("dashDirectDownloadBtn")?.addEventListener("click", async () => {
+  if (typeof deferredDashPrompt !== "undefined" && deferredDashPrompt) {
+    deferredDashPrompt.prompt();
+    const res = await deferredDashPrompt.userChoice;
+    deferredDashPrompt = null;
+    if (res?.outcome === "accepted") return acdNotify("✓ App Installed!");
+  }
   const appUrl = window.location.origin + "/index.html";
   const launcher = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${appUrl}"><title>ACD Bittu Hospital & Lab</title></head><body>Opening <a href="${appUrl}">ACD Bittu Hospital & Lab Cloud</a>...</body></html>`;
   const blob = new Blob([launcher], { type: "text/html" });
@@ -5985,6 +6586,7 @@ $("dashDirectDownloadBtn")?.addEventListener("click", async () => {
   acdNotify("⬇ Direct App Launcher downloaded!");
 });
 
+/* Manual Logo Generator inside Print & Setup */
 $("rdApplyGenLogoBtn")?.addEventListener("click", () => {
   const txt = ($("rdGenLogoText")?.value || "ACD").trim().toUpperCase();
   const ico = $("rdGenLogoIcon")?.value || "✚";
@@ -5997,12 +6599,43 @@ $("rdApplyGenLogoBtn")?.addEventListener("click", () => {
       : `<rect x="3" y="3" width="84" height="84" rx="18" fill="${col}"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 90 90">${shapeEl}<text x="45" y="36" text-anchor="middle" fill="#ffffff" font-size="22" font-family="Arial">${ico}</text><text x="45" y="66" text-anchor="middle" fill="#ffffff" font-size="21" font-weight="900" font-family="Arial">${txt}</text></svg>`;
   const dataUrl = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  if (typeof rdTempDesign !== "undefined" && rdTempDesign) rdTempDesign.headerLogo = dataUrl;
   const curDesign = window.ACDPrintModule.loadReportDesign(labId, labs.find(x => x.id === labId));
   curDesign.headerLogo = dataUrl;
   window.ACDPrintModule.saveReportDesign(labId, curDesign, db);
-  acdNotify("✨ Logo generated & applied!");
+  if (typeof renderDesignerPreview === "function") renderDesignerPreview();
+  acdNotify("✨ Logo generated & applied to OPD, Discharge & Lab reports!");
 });
 
+/* Multi-Document Sample Preview (OPD Letter Pad / Discharge Paper / Lab Report) */
+$("rdTestPreviewBtn")?.addEventListener("click", e => {
+  const docType = $("rdPreviewDocType")?.value || "lab";
+  if (docType === "lab") return;
+  e.stopImmediatePropagation();
+  const labObj = labs.find(x => x.id === labId);
+  if (docType === "opd") {
+    window.ACDPrintModule.openOpdSlipPrint({
+      uhid: "UHID-2026-1001", token_no: 1, visit_date: todayIso(),
+      patient_name: "Sample OPD Patient", age: 34, age_unit: "Y", gender: "Male",
+      mobile: "9800000000", address: "Jamui, Bihar", doctor_name: "Dr. Consultant",
+      department: "General OPD", bp_pulse: "BP 120/80, Pulse 76",
+      symptoms: "Fever & weakness", prescription_notes: "1. Tab. Paracetamol 650mg SOS\n2. Review after 3 days",
+      fee_amount: 300, discount_amount: 0, paid_amount: 300, due_amount: 0, payment_mode: "Cash"
+    }, { labId, lab: labObj });
+  } else if (docType === "surgery") {
+    window.ACDPrintModule.openSurgeryBillPrint({
+      uhid: "IPD-2026-051", admission_date: todayIso(), discharge_date: todayIso(),
+      patient_name: "Sample Indoor Patient", age: 28, gender: "Female",
+      mobile: "9800000000", address: "Jamui, Bihar", case_type: "Normal Delivery / Surgery",
+      procedure_name: "Sample Operative / Delivery Procedure", surgeon_name: "Dr. Surgeon",
+      anesthetist_name: "Dr. Anesthetist", package_amount: 15000, discount_amount: 0,
+      paid_amount: 15000, due_amount: 0, payment_mode: "Cash", status: "Discharged",
+      discharge_notes: "Patient stable at discharge. Follow post-op advice."
+    }, { labId, lab: labObj });
+  }
+}, true);
+
+/* Super Admin Cross-Tenant Hospital + Lab Stats */
 async function loadSaHospitalStats() {
   if (role !== "super_admin" || !navigator.onLine) return;
   try {
@@ -6020,6 +6653,8 @@ async function loadSaHospitalStats() {
 }
 $("saRefreshHospitalStatsBtn")?.addEventListener("click", loadSaHospitalStats);
 
+
+/* Keep user inside Dashboard on browser/phone Back press until explicit Logout */
 (function setupDashboardBackGuard() {
   try {
     history.pushState({ acdDashGuard: true }, "", location.href);
@@ -6036,6 +6671,7 @@ $("saRefreshHospitalStatsBtn")?.addEventListener("click", loadSaHospitalStats);
     });
   } catch (e) {}
 })();
+
 
 async function loadSaGlobalHistory() {
   if (role !== "super_admin" || !navigator.onLine) return;
@@ -6094,7 +6730,141 @@ async function loadSaGlobalHistory() {
 }
 $("saLoadGlobalHistoryBtn")?.addEventListener("click", loadSaGlobalHistory);
 
+
+/* Universal Enter-Key Navigation Across Every Form & Section (Lab, OPD, Surgery, Catalogue, Expenses, CP, Print Setup) */
+(function setupUniversalEnterNavigation() {
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const active = document.activeElement;
+    if (!active || !["INPUT", "SELECT"].includes(active.tagName)) return;
+    if (active.dataset.result !== undefined) return; // Lab result inputs handle their own Enter flow
+    if (active.id === "testSearch") return; // Test search handles its own Enter addTest()
+
+    const container = active.closest(".panel, .fields, form, section");
+    if (!container) return;
+    const focusables = [...container.querySelectorAll("input:not([disabled]):not([type='hidden']), select:not([disabled])")]
+      .filter(el => el.offsetParent !== null);
+    const idx = focusables.indexOf(active);
+    if (idx >= 0 && idx < focusables.length - 1) {
+      e.preventDefault();
+      focusables[idx + 1].focus();
+    } else if (idx >= 0 && idx === focusables.length - 1) {
+      // Do not auto-click action buttons on Enter unless explicitly inside a <form> with a submit control
+      const formEl = active.closest("form");
+      const submitBtn = formEl ? formEl.querySelector("button[type='submit'], button.btn.green") : null;
+      if (submitBtn && !submitBtn.disabled) {
+        e.preventDefault();
+        submitBtn.click();
+      }
+    }
+  });
+})();
+
+
+/* =========================================================
+   RX TEMPLATES, PREVIOUS REPORT TREND & SAMPLE QC / REJECTION
+   ========================================================= */
+const RX_TEMPLATES_MAP = {
+  fever: "1. Tab. Paracetamol 650mg — 1 tab SOS if fever > 100°F (Max 3/day)\n2. Tab. Cetirizine 10mg — 1 tab at night x 3 days\n3. Plenty of fluids & rest.",
+  gastric: "1. Cap. Pantoprazole 40mg — 1 cap empty stomach morning x 14 days\n2. Syrup Sucralfate 10ml — twice daily before meals\n3. Avoid spicy, oily & outside food.",
+  uri: "1. Tab. Azithromycin 500mg — 1 tab once daily x 5 days\n2. Levonorgestrel/Cough Syrup — 5ml thrice daily\n3. Warm saline gargles.",
+  bp_dm: "1. Continue prescribed antihypertensive / anti-diabetic medication\n2. Monitor BP & Fasting/PP Sugar regularly\n3. Low salt & low sugar diet."
+};
+
+$("opdApplyRxTplBtn")?.addEventListener("click", () => {
+  const key = $("opdRxTemplateSelect")?.value || "";
+  if (!key || !RX_TEMPLATES_MAP[key]) return acdNotify("Select an Rx template first.", true);
+  const cur = $("opdRxNotes")?.value.trim();
+  $("opdRxNotes").value = cur ? (cur + "\n" + RX_TEMPLATES_MAP[key]) : RX_TEMPLATES_MAP[key];
+  acdNotify("✓ Rx template applied!");
+});
+
+async function refreshPatientPreviousTrend() {
+  const mob = ($("mobile")?.value || "").trim();
+  const uhid = ($("labUhid")?.value || "").trim();
+  const label = $("labPrevTrendSummary");
+  if (!label || !labId) return;
+  if (!mob && !uhid) {
+    label.textContent = "Enter Mobile or UHID";
+    return;
+  }
+  try {
+    let matches = [];
+    if (navigator.onLine) {
+      const { data } = await db
+        .from("lab_orders")
+        .select("id, order_date, total_amount, patient:lab_patients(id, patient_name, mobile, uhid)")
+        .eq("lab_id", labId)
+        .is("report_deleted_at", null)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      matches = (data || []).filter(o =>
+        (mob && o.patient?.mobile === mob) || (uhid && String(o.patient?.uhid || "").toLowerCase() === uhid.toLowerCase())
+      );
+    }
+    if (!matches.length && typeof loadOfflineSavedReports === "function") {
+      const off = await loadOfflineSavedReports();
+      matches = off.filter(o => mob && o.patient?.mobile === mob);
+    }
+    if (matches.length) {
+      const latest = matches[0];
+      label.textContent = `${matches.length} previous visit(s) • Last: ${latest.order_date || "-"} (₹${Number(latest.total_amount || 0)})`;
+    } else {
+      label.textContent = "First visit / No prior report found";
+    }
+  } catch (e) {
+    label.textContent = "History check ready";
+  }
+}
+
+$("mobile")?.addEventListener("blur", refreshPatientPreviousTrend);
+$("labUhid")?.addEventListener("blur", refreshPatientPreviousTrend);
+$("labViewTrendBtn")?.addEventListener("click", async () => {
+  await refreshPatientPreviousTrend();
+  const mob = ($("mobile")?.value || "").trim();
+  if ($("srSearch") && mob) $("srSearch").value = mob;
+  navigateToPage("Saved Reports");
+  await loadSavedReports();
+});
+
+function getQcStorageKey() { return "acd_sample_qc_" + (labId || "default"); }
+function loadQcLogs() {
+  try { return JSON.parse(localStorage.getItem(getQcStorageKey()) || "[]"); } catch (e) { return []; }
+}
+function renderQcLogs() {
+  const tbody = $("qcLogRows");
+  if (!tbody) return;
+  const rows = loadQcLogs();
+  tbody.innerHTML = rows.length
+    ? rows.map(r => `<tr><td>${safe(r.date)}</td><td><strong>${safe(r.ref)}</strong></td><td><span class="badge">${safe(r.type)}</span></td><td>${safe(r.reason)}</td><td>${safe(r.by)}</td></tr>`).join("")
+    : '<tr><td colspan="5" class="empty">No QC or rejection logs yet.</td></tr>';
+}
+
+$("qcAddLogBtn")?.addEventListener("click", async () => {
+  const reason = ($("qcReasonInput")?.value || "").trim();
+  if (!reason) return acdNotify("Enter QC / Rejection reason.", true);
+  const entry = {
+    id: crypto.randomUUID(),
+    date: todayIso(),
+    ref: ($("qcSampleRef")?.value || "").trim() || "General",
+    type: $("qcEventType")?.value || "Sample Rejected",
+    reason,
+    by: user?.email || "Lab Staff"
+  };
+  const list = loadQcLogs();
+  list.unshift(entry);
+  localStorage.setItem(getQcStorageKey(), JSON.stringify(list));
+  $("qcReasonInput").value = "";
+  $("qcSampleRef").value = "";
+  renderQcLogs();
+  if (typeof logAuditEvent === "function") {
+    await logAuditEvent("Sample QC", entry.type, `${entry.ref}: ${entry.reason}`, 0);
+  }
+  acdNotify("✓ Sample QC / Rejection logged!");
+});
+
 setupEnterFlow();
+renderQcLogs();
 init().catch(e => say("Setup notice: " + e.message));
 </script>
 <script src="platform-mode.js"></script>
