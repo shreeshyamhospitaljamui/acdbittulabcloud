@@ -688,7 +688,12 @@
     overlay.classList.remove("hidden");
 
     const waBtn = document.getElementById("acdDoWhatsappBtn");
-    waBtn.onclick = () => shareReportOnWhatsApp(report, currentLabId, labObj, waBtn);
+    if (waBtn) {
+      waBtn.classList.remove("hidden");
+      waBtn.disabled = false;
+      waBtn.textContent = "📲 Send PDF on WhatsApp";
+      waBtn.onclick = () => shareReportOnWhatsApp(report, currentLabId, labObj, waBtn);
+    }
 
     const pdfBtn = document.getElementById("acdDoPdfBtn");
     pdfBtn.onclick = async () => {
@@ -774,8 +779,15 @@
 
     const waBtn = document.getElementById("acdDoWhatsappBtn");
     if (waBtn) {
-      waBtn.textContent = "📲 Send on WhatsApp";
-      waBtn.onclick = onWhatsAppClick || (() => {});
+      if (typeof onWhatsAppClick === "function") {
+        waBtn.classList.remove("hidden");
+        waBtn.disabled = false;
+        waBtn.textContent = "📲 Send on WhatsApp";
+        waBtn.onclick = onWhatsAppClick;
+      } else {
+        waBtn.classList.add("hidden");
+        waBtn.onclick = null;
+      }
     }
     const pdfBtn = document.getElementById("acdDoPdfBtn");
     if (pdfBtn) {
@@ -977,7 +989,15 @@
       </div>
       <div class="acd-a4-footer-slot">${buildFooterHTML(design, 1, 1, true)}</div>
     `;
-    openHospitalDocOverlay(`🧾 CP Voucher — ${voucher.cp_name}`, html, design, `CP_Voucher_${(voucher.cp_name || "CP").replace(/[^a-zA-Z0-9_-]+/g, "_")}.pdf`);
+    const cpWaMsg = `*${design.labName || "HOSPITAL"}*\n🧾 *CP Commission Voucher*\nVoucher: ${voucher.voucher_no || "-"}\nCP / Doctor: ${voucher.cp_name}\nDate: ${voucher.entry_date || "-"}\nAmount Paid: ₹${Number(voucher.paid_amount || 0)}\nMode: ${voucher.payment_mode || "Cash"}`;
+    openHospitalDocOverlay(
+      `🧾 CP Voucher — ${voucher.cp_name}`,
+      html,
+      design,
+      `CP_Voucher_${(voucher.cp_name || "CP").replace(/[^a-zA-Z0-9_-]+/g, "_")}.pdf`,
+      voucher.cp_phone ? () => shareTextOnWhatsApp(voucher.cp_phone, cpWaMsg, currentLabId, labObj) : null,
+      voucher.voucher_no || ""
+    );
   }
 
   window.ACDPrintModule = {
