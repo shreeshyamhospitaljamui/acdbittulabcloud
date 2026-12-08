@@ -136,11 +136,11 @@ async function autoResumeToDashboardIfLoggedIn(){
   if(params.get("acd_recovery")==="1"||params.get("logged_out")==="1")return;
   try{
     const snap=JSON.parse(localStorage.getItem("acd_offline_session_snapshot")||"null");
-    if(snap&&snap.userId&&snap.deviceId===deviceId()){
-      if(!navigator.onLine){
-        location.replace("dashboard.html");
-        return;
-      }
+    if(snap&&snap.userId&&snap.deviceId===deviceId()&&!navigator.onLine){
+      location.replace("dashboard.html");
+      return;
+    }
+    if(snap&&snap.userId&&snap.deviceId===deviceId()&&navigator.onLine){
       const {data:{session}}=await db.auth.getSession();
       if(session&&session.user&&session.user.id===snap.userId){
         sessionStorage.setItem("acd_role",snap.role||"lab_admin");
