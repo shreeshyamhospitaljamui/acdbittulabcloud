@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1352,6 +1352,29 @@ body { scroll-behavior:smooth; }
               </label>
             </div>
             <div class="actions" style="margin-top:10px">
+              <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1">
+              <strong style="font-size:12.5px;color:#0f172a;display:block;margin-bottom:8px">🩺 OPD Slip &amp; Prescription Fields Hide/Show (Diagnosis, Doctor Name, BP/Vitals, Symptoms, Rx, Fee)</strong>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;font-size:12px" id="opdSlipFieldChecklist">
+                <label style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px;cursor:pointer">
+                  <input type="checkbox" id="slipShowDoctor" data-slip-field="doctor" style="width:15px;height:15px" checked> <span><strong>Doctor Name</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px;cursor:pointer">
+                  <input type="checkbox" id="slipShowVitals" data-slip-field="vitals" style="width:15px;height:15px" checked> <span><strong>BP / Pulse / Vitals</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px;cursor:pointer">
+                  <input type="checkbox" id="slipShowSymptoms" data-slip-field="symptoms" style="width:15px;height:15px" checked> <span><strong>Symptoms / Diagnosis</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px;cursor:pointer">
+                  <input type="checkbox" id="slipShowRx" data-slip-field="rx" style="width:15px;height:15px" checked> <span><strong>℞ Prescription / Advice</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px;cursor:pointer">
+                  <input type="checkbox" id="slipShowFee" data-slip-field="fee" style="width:15px;height:15px" checked> <span><strong>OPD Fee / Paid / Due</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px;cursor:pointer">
+                  <input type="checkbox" id="slipShowUhidToken" data-slip-field="uhid_token" style="width:15px;height:15px" checked> <span><strong>UHID &amp; Token #</strong></span>
+                </label>
+              </div>
+            </div>
               <button class="btn green" id="saveOptionalFeaturesBtn" type="button">💾 Save Menu &amp; Workspace Preferences</button>
               <span id="optSaveStatus" style="font-size:12px;color:#059669;font-weight:700;align-self:center"></span>
             </div>
@@ -1968,7 +1991,17 @@ function applyOptionalFeaturesUI() {
   if ($("optRepeatPatient")) $("optRepeatPatient").checked = !!opts.repeatPatient;
   if ($("optThermalSlip")) $("optThermalSlip").checked = !!opts.thermalSlip;
   if ($("optClinicalNotes")) $("optClinicalNotes").checked = !!opts.clinicalNotes;
+const sf = Object.assign({ doctor: true, vitals: true, symptoms: true, rx: true, fee: true, uhid_token: true }, opts.slipFields || {});
+  document.querySelectorAll("[data-slip-field]").forEach(cb => {
+    cb.checked = sf[cb.dataset.slipField] !== false;
+  });
 
+  $("opdDoctor")?.closest(".field")?.classList.toggle("hidden", !sf.doctor);
+  $("opdVitals")?.closest(".field")?.classList.toggle("hidden", !sf.vitals);
+  $("opdSymptoms")?.closest(".field")?.classList.toggle("hidden", !sf.symptoms);
+  $("opdRxNotes")?.closest(".field")?.classList.toggle("hidden", !sf.rx);
+  $("opdFee")?.closest(".field")?.classList.toggle("hidden", !sf.fee);
+  $("opdTokenNo")?.closest(".field")?.classList.toggle("hidden", !sf.uhid_token);
   updateAllMenuVisibility();
 }
 
@@ -2380,7 +2413,9 @@ function renderRows() {
     el.addEventListener("input", update);
     el.addEventListener("change", update);
 
-    el.addEventListener("keydown", e => {
+   el.addEventListener("keydown", e => {
+      const controls = [...body.querySelectorAll("[data-result]")];
+      const curPos = controls.indexOf(el);
       if (e.key === "Enter") {
         e.preventDefault();
         if (el.dataset.titre === "true") {
@@ -2391,12 +2426,28 @@ function renderRows() {
           const formatted = formatBtCtValue(el.value);
           if (formatted !== el.value) { el.value = formatted; update(); }
         }
-        const controls = [...body.querySelectorAll("[data-result]")];
-        const next = controls[controls.indexOf(el) + 1];
+        const next = controls[curPos + 1];
         if (next) next.focus();
+        else $("paid")?.focus();
+        return;
+      }
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        if (el.tagName === "INPUT" && e.key === "ArrowRight") {
+          const pos = el.selectionStart ?? 0;
+          const len = (el.value || "").length;
+          if (pos < len) return;
+        }
+        const next = controls[curPos + 1];
+        if (next) { e.preventDefault(); next.focus(); }
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        if (el.tagName === "INPUT" && e.key === "ArrowLeft") {
+          const pos = el.selectionStart ?? 0;
+          if (pos > 0) return;
+        }
+        const prev = controls[curPos - 1];
+        if (prev) { e.preventDefault(); prev.focus(); }
       }
     });
-  });
 
   body.querySelectorAll("[data-remove-test]").forEach(b => {
     b.onclick = () => {
@@ -4465,10 +4516,28 @@ function saveSaLabPlanLocal(targetLabId, planKey, featureMap) {
   store[targetLabId] = { planKey, features: featureMap, updatedAt: new Date().toISOString() };
   localStorage.setItem("acd_sa_lab_plans", JSON.stringify(store));
 }
+function syncDynamicModulesIntoSuperAdmin() {
+  if (role !== "super_admin") return;
+  const checklist = $("saFeatureChecklist");
+  if (!checklist) return;
+  const existingKeys = new Set([...checklist.querySelectorAll("[data-sa-feat]")].map(cb => cb.dataset.saFeat));
+  const navPages = [...document.querySelectorAll("#nav [data-page]")].map(el => el.dataset.page).filter(Boolean);
+  navPages.forEach(pageName => {
+    if (pageName === "Super Admin" || pageName === "Subscription (Razorpay)") return;
+    const autoKey = "mod_" + pageName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    if (!existingKeys.has(autoKey) && !Object.values(FEATURE_MENU_MAP).includes(autoKey)) {
+      const lbl = document.createElement("label");
+      lbl.style.cssText = "display:flex;align-items:center;gap:7px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:8px";
+      lbl.innerHTML = `<input type="checkbox" data-sa-feat="${safe(autoKey)}" style="width:16px;height:16px" checked> <span><strong>${safe(pageName)}</strong> <small style="color:#15803d">(Auto-Synced)</small></span>`;
+      checklist.appendChild(lbl);
+      existingKeys.add(autoKey);
+    }
+  });
+}
 
 async function onOpenSuperAdminCenter() {
   if (role !== "super_admin") return;
-
+  syncDynamicModulesIntoSuperAdmin();
   try {
     const { data: freshLabs } = await db.from("cloud_labs").select("id,name,address,phone,is_active,saas_mode").order("name");
     if (freshLabs) labs = freshLabs;
