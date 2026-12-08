@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "acd-bittu-lab-offline-v25";
+const CACHE_NAME = "acd-bittu-lab-offline-v27";
 
 const CORE_ASSETS = [
   "./",
@@ -10,6 +10,8 @@ const CORE_ASSETS = [
   "./verify.html",
   "./print-report.js",
   "./print-report.css",
+  "./print-report.js?v=9",
+  "./print-report.css?v=9",
   "./platform-mode.js",
   "./offline-db.js",
   "./manifest.webmanifest"
@@ -99,8 +101,10 @@ self.addEventListener("fetch", event => {
         if (exact) return exact;
 
         if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname === "/") {
+          const targetPage = await cache.match(url.pathname, { ignoreSearch: true });
+          if (targetPage) return targetPage;
           const dash = await cache.match("./dashboard.html") || await cache.match(new URL("./dashboard.html", self.registration.scope).href);
-          if (dash) return dash;
+          if (dash && (url.pathname.endsWith("/dashboard.html") || url.pathname === "/")) return dash;
           const idx = await cache.match("./index.html") || await cache.match(new URL("./index.html", self.registration.scope).href);
           if (idx) return idx;
         }
