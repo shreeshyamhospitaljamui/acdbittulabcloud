@@ -3649,24 +3649,84 @@ $("offlineSyncStatus")?.addEventListener("click", () => {
 
 async function flushOfflineSyncQueue() {
   await updateNetworkIndicator();
-  if (!labId || !navigator.onLine || !window.ACDOfflineDB) return;
+  if (!labId || !navigator.onLine || !window.ACDOfflineDB || !db) return;
+
   try {
     const jobs = await window.ACDOfflineDB.getPendingSyncJobs(labId);
     if (!jobs.length) return;
-    $("offlineSyncStatus").textContent = `⏳ Syncing (${jobs.length})...`;
+
+    const statusEl = $("offlineSyncStatus");
+    if (statusEl) statusEl.textContent = `⏳ Syncing (${jobs.length})...`;
+
     for (const job of jobs) {
       try {
-        if (job.operation === "insert") {
-          const { error } = await db.from(job.table_name).insert(job.payload);
-          if (error && !String(error.message || "").includes("duplicate")) throw error;
+        if (!job || !job.table_name || !job.payload || job.lab_id !== labId) {
+          throw new Error("Invalid or cross-laboratory offline sync job.");
         }
-        await window.ACDOfflineDB.updateSyncJob(labId, job.id, { status: "synced" });
+
+        const payload = { ...job.payload, lab_id: labId };
+        let result;
+
+        if (job.operation === "insert") {
+          result = await db.from(job.table_name).insert(payload);
+          if (result.error) {
+            // Treat only an already-present matching primary key as an idempotent retry.
+            if (result.error.code === "23505" && payload.id !== undefined && payload.id !== null) {
+              const { data: existingRow, error: lookupError } = await db.from(job.table_name)
+                .select("id").eq("id", payload.id).eq("lab_id", labId).maybeSingle();
+              if (lookupError || !existingRow) throw result.error;
+            } else {
+              throw result.error;
+            }
+          }
+        } else if (job.operation === "update") {
+          if (payload.id === undefined || payload.id === null) {
+            throw new Error("Queued update is missing its record ID.");
+          }
+          const updateData = { ...payload };
+          delete updateData.id;
+          delete updateData.lab_id;
+          result = await db.from(job.table_name)
+            .update(updateData)
+            .eq("id", payload.id)
+            .eq("lab_id", labId);
+          if (result.error) throw result.error;
+        } else if (job.operation === "delete") {
+          if (payload.id === undefined || payload.id === null) {
+            throw new Error("Queued delete is missing its record ID.");
+          }
+          result = await db.from(job.table_name)
+            .delete()
+            .eq("id", payload.id)
+            .eq("lab_id", labId);
+          if (result.error) throw result.error;
+        } else {
+          throw new Error("Unsupported offline sync operation: " + job.operation);
+        }
+
+        await window.ACDOfflineDB.updateSyncJob(labId, job.id, {
+          status: "synced",
+          synced_at: new Date().toISOString(),
+          last_error: null
+        });
       } catch (err) {
-        await window.ACDOfflineDB.updateSyncJob(labId, job.id, { attempts: (job.attempts || 0) + 1, last_error: err.message });
+        await window.ACDOfflineDB.updateSyncJob(labId, job.id, {
+          attempts: (job.attempts || 0) + 1,
+          last_error: String(err && err.message ? err.message : err).slice(0, 1000)
+        });
       }
     }
+
     await updateNetworkIndicator();
-  } catch (e) {}
+    const remaining = await window.ACDOfflineDB.getPendingSyncJobs(labId);
+    if (statusEl) {
+      statusEl.textContent = remaining.length
+        ? `⚠️ ${remaining.length} item(s) waiting to sync`
+        : "✓ Offline data synced";
+    }
+  } catch (e) {
+    console.warn("Offline sync queue could not be flushed:", e);
+  }
 }
 window.addEventListener("online", flushOfflineSyncQueue);
 
@@ -4054,10 +4114,132 @@ $("expAddBtn")?.addEventListener("click", async () => {
 ["accFromDate", "accToDate", "accDueFilter"].forEach(id => $(id)?.addEventListener("change", renderAccountsModule));
 $("accRefreshBtn")?.addEventListener("click", loadAccountsModule);
 
-/* Inventory & Stock */
+/* Inventory & Stock — local-first with tenant-scoped cloud sync */
 function getInventoryKey() { return "acd_lab_inventory_" + (labId || "default"); }
-function loadLocalInventory() { try { return JSON.parse(localStorage.getItem(getInventoryKey()) || "[]"); } catch (e) { return []; } }
-function saveLocalInventory(list) { localStorage.setItem(getInventoryKey(), JSON.stringify(list)); }
+function loadLocalInventory() {
+  try {
+    const value = JSON.parse(localStorage.getItem(getInventoryKey()) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (e) { return []; }
+}
+function saveLocalInventory(list) {
+  localStorage.setItem(getInventoryKey(), JSON.stringify(list));
+}
+
+function inventoryCloudPayload(item) {
+  return {
+    id: item.id,
+    lab_id: labId,
+    item_name: String(item.name || "").trim(),
+    category: item.category || "Hematology Reagent",
+    batch_no: item.batchNo || null,
+    qty: Math.max(0, Number(item.qty) || 0),
+    min_qty: Math.max(0, Number(item.minQty) || 0),
+    unit: item.unit || "Pcs",
+    purchase_rate: Math.max(0, Number(item.purchaseRate) || 0),
+    sale_rate: Math.max(0, Number(item.saleRate) || 0),
+    expiry_date: item.expiry || null,
+    updated_at: new Date().toISOString()
+  };
+}
+
+function inventoryFromCloud(row) {
+  return {
+    id: row.id,
+    lab_id: row.lab_id,
+    name: row.item_name || "",
+    category: row.category || "Hematology Reagent",
+    batchNo: row.batch_no || "",
+    qty: Number(row.qty || 0),
+    minQty: Number(row.min_qty || 0),
+    unit: row.unit || "Pcs",
+    purchaseRate: Number(row.purchase_rate || 0),
+    saleRate: Number(row.sale_rate || 0),
+    expiry: row.expiry_date || ""
+  };
+}
+
+async function persistInventoryMutation(operation, item) {
+  if (!labId || !item) return;
+  const payload = inventoryCloudPayload(item);
+  try {
+    if (navigator.onLine && db) {
+      let response;
+      if (operation === "insert") {
+        response = await db.from("hospital_inventory").insert(payload);
+      } else if (operation === "update") {
+        const changes = { ...payload };
+        delete changes.id;
+        delete changes.lab_id;
+        response = await db.from("hospital_inventory")
+          .update(changes).eq("id", payload.id).eq("lab_id", labId);
+      } else if (operation === "delete") {
+        response = await db.from("hospital_inventory")
+          .delete().eq("id", payload.id).eq("lab_id", labId);
+      } else {
+        throw new Error("Unsupported inventory operation.");
+      }
+      if (response.error) throw response.error;
+      return;
+    }
+  } catch (error) {
+    console.warn("Inventory cloud write queued for retry:", error);
+  }
+
+  if (window.ACDOfflineDB) {
+    await window.ACDOfflineDB.enqueueSyncJob(labId, "hospital_inventory", operation, payload);
+  }
+}
+
+async function loadInventoryModule() {
+  if (labId && navigator.onLine && db) {
+    try {
+      // Retry pending offline writes before loading the authoritative cloud snapshot.
+      await flushOfflineSyncQueue();
+      const { data, error } = await db.from("hospital_inventory")
+        .select("*").eq("lab_id", labId).order("updated_at", { ascending: false });
+      if (error) throw error;
+
+      const cloudItems = Array.isArray(data) ? data.map(inventoryFromCloud) : [];
+      const cloudIds = new Set(cloudItems.map(item => item.id));
+      const localItems = loadLocalInventory();
+      const migrated = [];
+
+      // Bring forward older local-only stock entries that predate cloud storage.
+      for (const local of localItems) {
+        if (local.id && cloudIds.has(local.id)) continue;
+        const item = {
+          ...local,
+          id: local.id || crypto.randomUUID(),
+          lab_id: labId
+        };
+        if (!item.name || !String(item.name).trim()) continue;
+        migrated.push(item);
+        cloudIds.add(item.id);
+        await persistInventoryMutation("insert", item);
+      }
+
+      const merged = [...cloudItems, ...migrated];
+      // Preserve any still-pending offline changes if the server is temporarily rejecting writes.
+      if (window.ACDOfflineDB) {
+        const pending = (await window.ACDOfflineDB.getPendingSyncJobs(labId))
+          .filter(job => job.table_name === "hospital_inventory");
+        const byId = new Map(merged.map(item => [item.id, item]));
+        for (const job of pending) {
+          const pendingItem = inventoryFromCloud(job.payload);
+          if (job.operation === "delete") byId.delete(job.payload.id);
+          else byId.set(pendingItem.id, pendingItem);
+        }
+        saveLocalInventory(Array.from(byId.values()));
+      } else {
+        saveLocalInventory(merged);
+      }
+    } catch (error) {
+      console.warn("Could not load cloud inventory; showing local stock:", error);
+    }
+  }
+  renderInventoryModule();
+}
 
 function renderInventoryModule() {
   const items = loadLocalInventory();
@@ -4082,19 +4264,60 @@ function renderInventoryModule() {
       }).join("")
     : '<tr><td colspan="7" class="empty">No inventory items yet.</td></tr>';
 
-  $("invRowsBody").querySelectorAll("[data-inv-plus]").forEach(b => { b.onclick = () => { const l = loadLocalInventory(); l[+b.dataset.invPlus].qty++; saveLocalInventory(l); renderInventoryModule(); }; });
-  $("invRowsBody").querySelectorAll("[data-inv-minus]").forEach(b => { b.onclick = () => { const l = loadLocalInventory(); l[+b.dataset.invMinus].qty = Math.max(0, l[+b.dataset.invMinus].qty - 1); saveLocalInventory(l); renderInventoryModule(); }; });
-  $("invRowsBody").querySelectorAll("[data-inv-del]").forEach(b => { b.onclick = () => { const l = loadLocalInventory(); l.splice(+b.dataset.invDel, 1); saveLocalInventory(l); renderInventoryModule(); }; });
+  $("invRowsBody").querySelectorAll("[data-inv-plus]").forEach(button => {
+    button.onclick = async () => {
+      const list = loadLocalInventory();
+      const item = list[Number(button.dataset.invPlus)];
+      if (!item) return;
+      item.qty = Number(item.qty || 0) + 1;
+      saveLocalInventory(list);
+      renderInventoryModule();
+      await persistInventoryMutation(item.id ? "update" : "insert", item);
+    };
+  });
+  $("invRowsBody").querySelectorAll("[data-inv-minus]").forEach(button => {
+    button.onclick = async () => {
+      const list = loadLocalInventory();
+      const item = list[Number(button.dataset.invMinus)];
+      if (!item) return;
+      item.qty = Math.max(0, Number(item.qty || 0) - 1);
+      saveLocalInventory(list);
+      renderInventoryModule();
+      await persistInventoryMutation(item.id ? "update" : "insert", item);
+    };
+  });
+  $("invRowsBody").querySelectorAll("[data-inv-del]").forEach(button => {
+    button.onclick = async () => {
+      const list = loadLocalInventory();
+      const item = list[Number(button.dataset.invDel)];
+      if (!item) return;
+      list.splice(Number(button.dataset.invDel), 1);
+      saveLocalInventory(list);
+      renderInventoryModule();
+      if (item.id) await persistInventoryMutation("delete", item);
+    };
+  });
 }
 
-$("invAddBtn")?.addEventListener("click", () => {
+$("invAddBtn")?.addEventListener("click", async () => {
   const name = $("invName").value.trim();
   if (!name) return acdNotify("Enter item name.", true);
+  const item = {
+    id: crypto.randomUUID(),
+    lab_id: labId,
+    name,
+    category: $("invCategory").value,
+    qty: Math.max(0, Number($("invQty").value || 0)),
+    minQty: Math.max(0, Number($("invMinQty").value || 5)),
+    unit: $("invUnit").value.trim() || "Pcs",
+    expiry: $("invExpiry").value || ""
+  };
   const list = loadLocalInventory();
-  list.unshift({ name, category: $("invCategory").value, qty: Number($("invQty").value || 0), minQty: Number($("invMinQty").value || 5), unit: $("invUnit").value.trim() || "Pcs", expiry: $("invExpiry").value || "" });
+  list.unshift(item);
   saveLocalInventory(list);
   $("invName").value = "";
   renderInventoryModule();
+  await persistInventoryMutation("insert", item);
 });
 
 /* Centers, Staff & Support */
@@ -5077,7 +5300,7 @@ function navigateToPage(page) {
   else if (page === "Audit Trail") loadAuditTrailModule();
   else if (page === "Sample Tracking") loadSampleTracking();
   else if (page === "Accounts & Expenses") loadAccountsModule();
-  else if (page === "Inventory & Stock") renderInventoryModule();
+  else if (page === "Inventory & Stock") loadInventoryModule();
   else if (page === "Centers, Staff & Support") loadCentersStaffSupport();
   else if (page === "Lab & Print Setup") showReportDesignerPage();
   else if (page === "Test Catalogue") showCataloguePage();

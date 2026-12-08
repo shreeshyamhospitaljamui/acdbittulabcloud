@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "acd-bittu-lab-offline-v23";
+const CACHE_NAME = "acd-bittu-lab-offline-v24";
 
 const CORE_ASSETS = [
   "./",
@@ -104,7 +104,7 @@ self.addEventListener("fetch", event => {
           const idx = await cache.match("./index.html") || await cache.match(new URL("./index.html", self.registration.scope).href);
           if (idx) return idx;
         }
-        return new Response("Offline", { status: 200, headers: { "Content-Type": "text/plain" } });
+        return new Response("Offline: this resource is not available in the local cache.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
       })
   );
 });
