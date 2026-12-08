@@ -394,9 +394,8 @@ body { scroll-behavior:smooth; }
       <button class="nav-btn hisab-btn" data-page="Live Hisab" data-owner-only="true">📊 Live Hisab</button>
 
       <div class="nav-dd" data-dd-group="masters">
-        <button type="button" class="nav-btn" data-dd-trigger="ddMasters">☷ Master &amp; Rates ▾</button>
+        <button type="button" class="nav-btn" data-dd-trigger="ddMasters">🔬 Lab Operations ▾</button>
         <div class="nav-dd-menu hidden" id="ddMasters">
-          <button type="button" class="nav-dd-item" data-page="Test Catalogue"><span>🧪 Test Catalogue &amp; Rate List</span><small>Editable</small></button>
           <button type="button" class="nav-dd-item" data-page="Sample Tracking"><span>🔬 Sample &amp; Barcode Tracking</span><small>TAT</small></button>
         </div>
       </div>
@@ -2541,18 +2540,29 @@ async function prefetchAllParametersForOffline() {
   if (!labId) return;
   try {
     if (navigator.onLine) {
-      const { data, error } = await db
-        .from("acd_lab_test_parameters")
-        .select("id,lab_id,test_id,parameter_name,unit,reference_range,result_type,result_options,sort_order")
-        .eq("lab_id", labId)
-        .order("sort_order");
-      if (!error && data) {
-        allParametersCache = data;
-        if (window.ACDOfflineDB) {
-          await Promise.all(data.map(p => window.ACDOfflineDB.putRecord("parameters", labId, p)));
-        }
-        return;
+      const [{ data: labRows, error: labError }, { data: masterRows, error: masterError }] = await Promise.all([
+        db.from("acd_lab_test_parameters")
+          .select("id,lab_id,test_id,parameter_name,unit,reference_range,result_type,result_options,sort_order")
+          .eq("lab_id", labId).order("sort_order"),
+        db.from("acd_test_parameters")
+          .select("id,test_id,parameter_name,unit,reference_range,result_type,result_options,sort_order")
+          .order("sort_order")
+      ]);
+      if (labError) throw labError;
+      if (masterError) throw masterError;
+      const overrides = labRows || [];
+      const overriddenTests = new Set(overrides.map(p => p.test_id));
+      const effective = [
+        ...overrides,
+        ...(masterRows || []).filter(p => !overriddenTests.has(p.test_id)).map(p => ({ ...p, _source_table: "acd_test_parameters" }))
+      ].sort((a, b) => (a.sort_order || 100) - (b.sort_order || 100));
+      allParametersCache = effective;
+      if (window.ACDOfflineDB?.replaceRecords) {
+        await window.ACDOfflineDB.replaceRecords("parameters", labId, effective);
+      } else if (window.ACDOfflineDB) {
+        await Promise.all(effective.map(p => window.ACDOfflineDB.putRecord("parameters", labId, p)));
       }
+      return;
     }
   } catch (e) {}
   if (window.ACDOfflineDB) {
@@ -2575,7 +2585,9 @@ async function loadCatalogue() {
       ...t,
       effective_price: priceOverrides[t.id] !== undefined ? priceOverrides[t.id] : Number(t.default_price || 0)
     }));
-    if (window.ACDOfflineDB) {
+    if (window.ACDOfflineDB?.replaceRecords) {
+      await window.ACDOfflineDB.replaceRecords("catalogue", labId, catalogue);
+    } else if (window.ACDOfflineDB) {
       await Promise.all(catalogue.map(test => window.ACDOfflineDB.putRecord("catalogue", labId, test)));
     }
   } catch (error) {
@@ -2903,19 +2915,20 @@ $("catSaveParamsBtn").onclick = async () => {
       if (window.ACDOfflineDB) await window.ACDOfflineDB.putRecord("catalogue", labId, activeTest);
 
       if (navigator.onLine && !String(activeCatalogueTestId).startsWith("local-")) {
-        await db.from("acd_test_catalogue").update({
+        const { error: catalogueUpdateError } = await db.from("acd_test_catalogue").update({
           test_name: activeTest.test_name,
           test_code: activeTest.test_code,
           department: activeTest.department,
           default_price: newTestPrice
         }).eq("id", activeCatalogueTestId);
+        if (catalogueUpdateError) throw catalogueUpdateError;
       }
     }
 
     for (let i = 0; i < activeCatalogueParams.length; i++) {
       const p = activeCatalogueParams[i];
       if (!String(p.parameter_name || "").trim()) continue;
-      const isNew = !p.id || String(p.id).startsWith("local-");
+      const isNew = !p.id || String(p.id).startsWith("local-") || p._source_table === "acd_test_parameters" || p.lab_id !== labId;
 
       if (navigator.onLine && !String(activeCatalogueTestId).startsWith("local-")) {
         if (isNew) {
@@ -3147,30 +3160,26 @@ document.addEventListener("click", e => { if (!e.target.closest(".test-search-wr
 
 async function getTestParametersOfflineSafe(testId) {
   const inMemory = allParametersCache.filter(p => p.test_id === testId).sort((a, b) => (a.sort_order || 100) - (b.sort_order || 100));
-  if (inMemory.length && !navigator.onLine) return inMemory;
+  if (!navigator.onLine) {
+    if (inMemory.length) return inMemory;
+    const cached = window.ACDOfflineDB ? await window.ACDOfflineDB.getRecords("parameters", labId) : [];
+    return cached.filter(p => p.test_id === testId).sort((a, b) => (a.sort_order || 100) - (b.sort_order || 100));
+  }
 
   try {
-    if (!navigator.onLine) throw new Error("Offline");
-    const { data, error } = await db
+    const { data: labParams, error: labError } = await db
       .from("acd_lab_test_parameters")
       .select("id,lab_id,test_id,parameter_name,unit,reference_range,result_type,result_options,sort_order")
-      .eq("lab_id", labId)
-      .eq("test_id", testId)
-      .order("sort_order");
-    if (error) throw error;
-    let params = data || [];
-    if (!params.length) {
-      const { data: masterParams } = await db
-        .from("acd_test_parameters")
-        .select("id,test_id,parameter_name,unit,reference_range,result_type,result_options,sort_order")
-        .eq("test_id", testId)
-        .order("sort_order");
-      if (masterParams?.length) params = masterParams;
-    }
-    if (window.ACDOfflineDB) {
-      await Promise.all(params.map(p => window.ACDOfflineDB.putRecord("parameters", labId, p)));
-    }
-    return params.length ? params : inMemory;
+      .eq("lab_id", labId).eq("test_id", testId).order("sort_order");
+    if (labError) throw labError;
+    if (labParams?.length) return labParams;
+
+    const { data: masterParams, error: masterError } = await db
+      .from("acd_test_parameters")
+      .select("id,test_id,parameter_name,unit,reference_range,result_type,result_options,sort_order")
+      .eq("test_id", testId).order("sort_order");
+    if (masterError) throw masterError;
+    return (masterParams || []).map(p => ({ ...p, _source_table: "acd_test_parameters" }));
   } catch (error) {
     if (inMemory.length) return inMemory;
     const cached = window.ACDOfflineDB ? await window.ACDOfflineDB.getRecords("parameters", labId) : [];
@@ -3199,7 +3208,7 @@ async function addTest() {
   }
 
   if (!t) {
-    say("यह टेस्ट catalogue में नहीं मिला। 'Master & Rates → Test Catalogue' में जोड़ें।");
+    say("यह टेस्ट catalogue में नहीं मिला। 'Catalogue & Rates' में जोड़ें।");
     return;
   }
 
@@ -5337,6 +5346,7 @@ const FEATURE_MENU_MAP = {
   "Saved Reports": "saved_reports",
   "Test Catalogue": "test_catalogue",
   "Sample Tracking": "sample_tracking",
+  "Sample Tracking": "sample_tracking",
   "Accounts & Expenses": "accounts_expenses",
   "Inventory & Stock": "inventory_stock",
   "Centers, Staff & Support": "multi_branch_staff"
@@ -5344,7 +5354,6 @@ const FEATURE_MENU_MAP = {
 
 function updateAllMenuVisibility() {
   const labPrefs = getOptionalFeatures();
-  const saPlan = getSaLabPlanStore()[labId];
 
   document.querySelectorAll("#nav [data-page]").forEach(el => {
     const pageName = el.dataset.page;
@@ -5356,7 +5365,7 @@ function updateAllMenuVisibility() {
       return;
     }
 
-    const saBlocked = superAdminBlockedFeatures.has(fKey) || (saPlan && saPlan.features && saPlan.features[fKey] === false);
+    const saBlocked = superAdminBlockedFeatures.has(fKey);
     if (saBlocked) {
       el.style.display = "none";
       return;
