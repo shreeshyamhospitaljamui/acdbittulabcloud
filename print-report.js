@@ -474,7 +474,6 @@
       const beforeHtml = tbody.innerHTML;
       tbody.insertAdjacentHTML("beforeend", groupHtml);
 
-      // Move subsequent test groups to a new page if they don't fit on current page
       if (gIdx > 0 && beforeHtml.trim() !== "" && currentPage.querySelector(".acd-report-table").offsetHeight > getMaxBodyHeight(currentPage)) {
         tbody.innerHTML = beforeHtml;
         currentPage = createPageShell(report, design, pages.length + 1);
@@ -486,7 +485,6 @@
       }
     });
 
-    // Fit oversized single-group tables cleanly onto the page without losing any rows
     pages.forEach(pg => {
       const tableEl = pg.querySelector(".acd-report-table");
       const bodyBox = pg.querySelector(".acd-a4-body");
@@ -711,9 +709,8 @@
     if (options.autoPrint) requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   }
 
-
   /* =========================================================================
-     UNIFIED HOSPITAL SLIP / BILL / VOUCHER PRINT ENGINE (ZERO DUPLICATION)
+     UNIFIED HOSPITAL SLIP / BILL / VOUCHER PRINT ENGINE
      ========================================================================= */
   function buildMetaGridHtml(design, leftRows, rightRows, codeId, extraLine = "") {
     const boxStyleClass = design.patientBoxStyle === "lines" ? "style-lines" : design.patientBoxStyle === "clean" ? "style-clean" : "";
@@ -845,6 +842,7 @@
     const labObj = options.lab || null;
     const design = loadReportDesign(currentLabId, labObj);
     const uhid = opd.uhid || "UHID-" + String(opd.id || "").slice(0, 6).toUpperCase();
+    const sf = Object.assign({ doctor: true, vitals: true, symptoms: true, rx: true, fee: true, uhid_token: true }, options.slipFields || {});
     const metaHtml = buildMetaGridHtml(
       design,
       [
@@ -854,32 +852,33 @@
         { lbl: "Address", val: opd.address || "" }
       ],
       [
-        { lbl: "UHID / Token", val: `${uhid} (#${opd.token_no || 1})`, bold: true },
+        sf.uhid_token ? { lbl: "UHID / Token", val: `${uhid} (#${opd.token_no || 1})`, bold: true } : null,
         { lbl: "Visit Date", val: opd.visit_date || "-" },
-        { lbl: "Doctor / Dept", val: `${opd.doctor_name || "Doctor"} (${opd.department || "OPD"})` }
+        sf.doctor ? { lbl: "Doctor / Dept", val: `${opd.doctor_name || "Doctor"} (${opd.department || "OPD"})` } : null
       ],
       "opd",
-      opd.bp_pulse ? `Vitals: ${opd.bp_pulse}` : ""
+      sf.vitals && opd.bp_pulse ? `Vitals: ${opd.bp_pulse}` : ""
     );
 
     const html = `
       <div class="acd-a4-top">
         ${buildFullHeaderHTML(design)}
         ${metaHtml}
-        <div class="acd-report-banner-title">OUT-PATIENT (OPD) CONSULTATION SLIP &amp; FEE RECEIPT</div>
+        <div class="acd-report-banner-title">OUT-PATIENT (OPD) CONSULTATION SLIP${sf.fee ? " &amp; FEE RECEIPT" : ""}</div>
       </div>
       <div class="acd-a4-body" style="display:flex;flex-direction:column;justify-content:space-between;padding-top:8px">
         <div>
-          <div style="border:1px solid #cbd5e1;border-radius:6px;padding:9px;margin-bottom:10px;background:#f8fafc">
-            <strong style="color:${esc(design.accentColor)}">Chief Complaints / Symptoms:</strong>
+          ${sf.doctor ? `<div style="margin-bottom:8px;font-size:12px"><strong>Consulting Doctor:</strong> ${esc(opd.doctor_name || "Doctor")} (${esc(opd.department || "OPD")})</div>` : ""}
+          ${sf.symptoms ? `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:9px;margin-bottom:10px;background:#f8fafc">
+            <strong style="color:${esc(design.accentColor)}">Chief Complaints / Symptoms / Diagnosis:</strong>
             <div style="margin-top:4px;white-space:pre-line">${esc(opd.symptoms || "Routine OPD Consultation")}</div>
-          </div>
-          <div style="border:1.5px solid #94a3b8;border-radius:6px;padding:11px;min-height:112mm">
+          </div>` : ""}
+          ${sf.rx ? `<div style="border:1.5px solid #94a3b8;border-radius:6px;padding:11px;min-height:112mm">
             <strong style="color:${esc(design.accentColor)};font-size:13.5px">℞ Clinical Advice, Medicines &amp; Investigations:</strong>
             <div style="margin-top:8px;line-height:1.65;white-space:pre-line">${esc(opd.prescription_notes || "")}</div>
-          </div>
+          </div>` : ""}
         </div>
-        <table class="acd-report-table" style="margin-top:10px">
+        ${sf.fee ? `<table class="acd-report-table" style="margin-top:10px">
           <thead><tr><th>Consultation Fee</th><th>Discount</th><th>Paid (${esc(opd.payment_mode || "Cash")})</th><th>Balance Due</th></tr></thead>
           <tbody>
             <tr>
@@ -889,7 +888,7 @@
               <td style="color:#b91c1c"><strong>₹${Number(opd.due_amount || 0)}</strong></td>
             </tr>
           </tbody>
-        </table>
+        </table>` : ""}
       </div>
       <div class="acd-a4-footer-slot">${buildFooterHTML(design, 1, 1, true)}</div>
     `;
