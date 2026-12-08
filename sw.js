@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "acd-bittu-hospital-lab-v12";
+const CACHE_NAME = "acd-bittu-lab-offline-v20";
 
 const CORE_ASSETS = [
   "./",
@@ -46,7 +46,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(k => k.startsWith("acd-bittu-") && k !== CACHE_NAME)
+          .filter(k => k.startsWith("acd-bittu-lab-") && k !== CACHE_NAME)
           .map(k => caches.delete(k))
       )
     )
@@ -97,10 +97,11 @@ self.addEventListener("fetch", event => {
         const cache = await caches.open(CACHE_NAME);
         const exact = await cache.match(req, { ignoreSearch: true });
         if (exact) return exact;
+
         if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname === "/") {
-          const dash = await cache.match("./dashboard.html");
+          const dash = await cache.match("./dashboard.html") || await cache.match(new URL("./dashboard.html", self.registration.scope).href);
           if (dash) return dash;
-          const idx = await cache.match("./index.html");
+          const idx = await cache.match("./index.html") || await cache.match(new URL("./index.html", self.registration.scope).href);
           if (idx) return idx;
         }
         return new Response("Offline", { status: 200, headers: { "Content-Type": "text/plain" } });
